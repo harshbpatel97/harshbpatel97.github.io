@@ -3,8 +3,9 @@ title: Harsh Patel, senior full-stack engineer
 description: Senior full-stack engineer at GEICO, previously at Fidelity Investments. Event-driven systems, APIs and the screens in front of them.
 url: https://harshbpatel97.github.io
 
-# Put the PDF in public/files/ and remove the # below. Until then, resume links are hidden.
-# resume: /files/resume.pdf
+# This PDF is a placeholder. Replace public/files/resume.pdf with the real one, keeping the name.
+# To hide the resume links, put a # before the next line.
+resume: /files/resume.pdf
 
 colors:
   event: "#ffd02e" # The button, the dots and the events

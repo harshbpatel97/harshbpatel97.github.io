@@ -52,7 +52,7 @@ links:
 
 **Give something its own page.** Add a `page` block. `content/work/geico.yaml` has a full example.
 
-**Add or replace the resume.** Save the PDF as `public/files/resume.pdf`. The first time, also remove the `#` before `resume:` in `site.yaml`.
+**Add or replace the resume.** Save the PDF as `public/files/resume.pdf`, replacing the one there. The current file is a placeholder. To hide the resume links, put a `#` before `resume:` in `site.yaml`.
 
 Put quotes around text that contains `: ` or ` #`. YAML gives those a meaning of their own.
 
