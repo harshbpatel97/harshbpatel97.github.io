@@ -44,10 +44,11 @@ export function Hero({ home, work, labels, eventColor }: Props) {
       last = 0,
       visible = true;
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const elapsed = Math.min((now - last) / 1000, 0.5);
       last = now;
       if (visible) {
-        sim.step(dt);
+        // Small steps, so events keep real time even when few frames are drawn.
+        for (let left = elapsed; left > 0; left -= 0.05) sim.step(Math.min(left, 0.05));
         const [first] = sim.events,
           waiting = sim.events.filter((e) => e.phase === 'wait').length;
         const extra = waiting ? `, ${waiting} ${labels.waiting}` : first ? `, ${labels.working}` : '';
@@ -56,7 +57,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
         if (first && !pinned.current)
           setShown(first.phase === 'move' && first.t > 0.45 ? first.at + 1 : first.at);
         if (scene.current) {
-          scene.current.draw(sim, dt, now / 1000);
+          scene.current.draw(sim, Math.min(elapsed, 0.05), now / 1000);
           tags.current.forEach((tag, i) => {
             const [x, y] = scene.current!.place(i);
             if (tag) tag.style.transform = `translate(${x}px,${y}px) translate(-50%,0)`;

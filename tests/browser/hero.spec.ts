@@ -86,3 +86,13 @@ test('the example is labelled, and the drawing is hidden from screen readers', a
   await expect(page.getByText(home.note)).toBeVisible();
   await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
 });
+
+test('events keep their pace on a slow computer', async ({ page }) => {
+  // Four frames a second
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (run) => window.setTimeout(() => run(performance.now()), 250);
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await twoHandled(page);
+});

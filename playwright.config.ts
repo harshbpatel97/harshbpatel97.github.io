@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 4,
   reporter: 'line',
   use: { baseURL: 'http://localhost:4180', channel },
-  webServer: { command: 'npm run serve', port: 4180, reuseExistingServer: !process.env.CI },
+  webServer: { command: 'npm run serve', port: 4180, reuseExistingServer: false },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { viewport: { width: 390, height: 844 } } },
