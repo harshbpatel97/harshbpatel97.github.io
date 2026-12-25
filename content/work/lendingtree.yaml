@@ -1,0 +1,11 @@
+name: LendingTree
+logo: /images/logo-lendingtree.png
+role: Software Engineer Intern
+dates: Summer 2019
+summary: Unit-tested C# features and responsive web pages.
+stack:
+  screen: [html, css, javascript, jquery]
+  service: [csharp]
+  database: [mysql]
+  monitoring: [sumo]
+tools: [gitlab]

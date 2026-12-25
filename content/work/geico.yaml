@@ -1,0 +1,41 @@
+name: GEICO
+logo: /images/logo-geico.png
+role: Senior Software Engineer
+dates: 2025 to now
+summary: Event-driven microservices on Azure and full-stack features, from design to production.
+points:
+  - Architected Spring Boot microservices with Kafka and Azure Service Bus
+  - Resolve live production issues with Splunk
+  - Technical lead for design discussions and code reviews
+
+# What I used at each stop. Leave a stop out if it does not apply.
+stack:
+  screen: [react, typescript, angular, nodejs, flutter]
+  api: [rest, graphql]
+  queue: [kafka, servicebus]
+  service: [java, boot, aks]
+  database: [postgres, redis]
+  monitoring: [splunk, grafana]
+tools: [docker, devops, actions]
+
+page:
+  tagline: Building resilient APIs.
+  facts:
+    - { label: Role, value: Senior Software Engineer }
+    - { label: Dates, value: January 2025 to now }
+    - { label: Location, value: Remote }
+  sections:
+    - heading: Overview
+      text: I architected Spring Boot microservices on Azure Kubernetes Service that handle events through Kafka and Azure Service Bus.
+      tech: [java, boot, kafka, servicebus, aks, redis]
+    - heading: Delivery
+      text: I lead APIs and full-stack features from concept to production, working with Product, QA and DevOps and owning the outcome.
+      tech: [react, typescript, angular, nodejs, flutter, graphql, rest, actions, devops]
+    - heading: Reliability
+      text: I deploy and manage Docker and Kubernetes applications, and use Splunk to find and resolve live production issues.
+      tech: [docker, kubernetes, splunk, grafana]
+    - heading: Performance
+      text: I improve application and database performance through data modeling and SQL query tuning, so systems keep up as they grow.
+      tech: [postgres]
+    - heading: Leadership
+      text: I am the technical lead for design discussions and code reviews, and I mentor engineers through both.

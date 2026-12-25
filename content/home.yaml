@@ -1,0 +1,21 @@
+# The home page. This file alone decides what appears and in what order.
+headline: You press the button. I build what happens next.
+intro: I'm a senior full-stack engineer at GEICO, previously at Fidelity Investments.
+button: Press me
+buttonFull: Queue is full
+hint: Press it a few times quickly and watch the queue.
+note: This is an example system, not one from GEICO or Fidelity.
+
+stops:
+  screen: { name: Screen, line: Someone presses the button. }
+  api: { name: API, line: It checks the request and lets it in. }
+  queue: { name: Queue, line: Events wait in line when things get busy. }
+  service: { name: Service, line: "It does the work, one event at a time." }
+  database: { name: Database, line: It keeps the result. }
+  monitoring: { name: Monitoring, line: It tells the team how things are going. }
+
+sections: [work, projects, skills, education, contact]
+work: [geico, fidelity, lendingtree]
+projects:
+  featured: hangrybirds
+  others: [holly-valley, spaceslime]

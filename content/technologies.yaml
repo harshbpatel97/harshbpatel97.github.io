@@ -1,0 +1,67 @@
+# Every technology the site can show. The icon is the file name in public/icons/, without .svg.
+java: { name: Java, icon: java }
+typescript: { name: TypeScript, icon: typescript }
+javascript: { name: JavaScript, icon: javascript }
+python: { name: Python, icon: python }
+csharp: { name: "C#", icon: csharp }
+sql: { name: SQL, icon: sql }
+plsql: { name: PL/SQL, icon: oracle }
+react: { name: React, icon: react }
+nodejs: { name: Node.js, icon: nodejs }
+flutter: { name: Flutter, icon: flutter }
+angular: { name: AngularJS, icon: angular }
+html: { name: HTML, icon: html }
+css: { name: CSS, icon: css }
+jquery: { name: jQuery, icon: jquery }
+tailwind: { name: Tailwind CSS, icon: tailwind }
+mui: { name: Material UI, icon: mui }
+boot: { name: Spring Boot, icon: spring }
+mvc: { name: Spring MVC, icon: spring }
+graphql: { name: GraphQL, icon: graphql }
+rest: { name: REST, icon: rest }
+django: { name: Django, icon: django }
+kafka: { name: Kafka, icon: kafka }
+redis: { name: Redis, icon: redis }
+mysql: { name: MySQL, icon: mysql }
+postgres: { name: PostgreSQL, icon: postgres }
+aws: { name: AWS, icon: aws }
+azure: { name: Azure, icon: azure }
+gcp: { name: Google Cloud, icon: googlecloud }
+cloudflare: { name: Cloudflare, icon: cloudflare }
+servicebus: { name: Azure Service Bus, icon: azure }
+aks: { name: Azure Kubernetes Service, icon: kubernetes }
+apigateway: { name: API Gateway, icon: apigateway }
+sqs: { name: SQS, icon: sqs }
+sns: { name: SNS, icon: sns }
+eventbridge: { name: EventBridge, icon: eventbridge }
+lambda: { name: Lambda, icon: lambda }
+stepfunctions: { name: Step Functions, icon: stepfunctions }
+s3: { name: S3, icon: s3 }
+iam: { name: IAM, icon: iam }
+cloudformation: { name: CloudFormation, icon: cloudformation }
+docker: { name: Docker, icon: docker }
+kubernetes: { name: Kubernetes, icon: kubernetes }
+terraform: { name: Terraform, icon: terraform }
+jenkins: { name: Jenkins, icon: jenkins }
+actions: { name: GitHub Actions, icon: githubactions }
+devops: { name: Azure DevOps, icon: azuredevops }
+gitlab: { name: GitLab, icon: gitlab }
+udeploy: { name: uDeploy, icon: deploy }
+junit: { name: JUnit, icon: junit }
+mockito: { name: Mockito, icon: test }
+selenium: { name: Selenium, icon: selenium }
+cucumber: { name: Cucumber, icon: cucumber }
+splunk: { name: Splunk, icon: splunk }
+datadog: { name: Datadog, icon: datadog }
+grafana: { name: Grafana, icon: grafana }
+sumo: { name: Sumo Logic, icon: logs }
+swagger: { name: Swagger, icon: swagger }
+linux: { name: Linux, icon: linux }
+controlm: { name: Control-M, icon: clock }
+cron: { name: Cron, icon: clock }
+appengine: { name: Google App Engine, icon: googlecloud }
+cloudsql: { name: Cloud SQL, icon: googlecloud }
+unity: { name: Unity, icon: unity }
+workers: { name: Cloudflare Workers, icon: workers }
+gemini: { name: Gemini, icon: gemini }
+analytics: { name: Google Analytics, icon: analytics }

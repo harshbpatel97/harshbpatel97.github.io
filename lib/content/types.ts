@@ -29,5 +29,6 @@ export type Content = {
   skills: File<'skills'>;
   education: File<'education'>;
   contact: Contact;
+  technologies: Tech[];
 };
 export type Problem = { file: string; field: string; message: string };

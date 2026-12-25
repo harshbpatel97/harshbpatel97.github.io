@@ -1,0 +1,54 @@
+# Words and settings used on every page.
+title: Harsh Patel, senior full-stack engineer
+description: Senior full-stack engineer at GEICO, previously at Fidelity Investments. Event-driven systems, APIs and the screens in front of them.
+url: https://harshbpatel97.github.io
+
+# Put the PDF in public/files/ and remove the # below. Until then, resume links are hidden.
+# resume: /files/resume.pdf
+
+colors:
+  event: "#ffd02e" # The button, the dots and the events
+  link:
+    light: "#2450c4"
+    dark: "#8fadff"
+
+# {name} is replaced by the company or project name.
+labels:
+  skip: Skip to content
+  nav: Main
+  menu: Menu
+  close: Close
+  light: Light
+  dark: Dark
+  lightName: Light mode
+  darkName: Dark mode
+  resume: Resume
+  resumeButton: Download resume
+  navWork: Work
+  navProjects: Projects
+  navContact: Contact
+  workHeading: Where I've built it
+  projectsHeading: Projects
+  skillsHeading: Skills
+  educationHeading: Education
+  workLink: Read about my work at {name}
+  projectLink: View the project
+  allWork: All work
+  allProjects: All projects
+  builtWith: Built and shipped with
+  stops: What happens after the press
+  stackAt: What I used at {name}, by part of the system
+  previous: Previous
+  next: Next
+  nextProject: Project
+  moreProjects: More projects
+  morePages: More pages
+  # The count beside the button, for example "2 handled, 3 waiting in the queue".
+  handled: handled
+  waiting: waiting in the queue
+  working: working
+
+notFound:
+  title: This one never reached the queue.
+  text: This page doesn't exist. The link may be old or mistyped.
+  button: Go home

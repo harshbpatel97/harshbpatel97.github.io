@@ -1,0 +1,7 @@
+name: Holly Valley
+text: A real store's website, rebuilt in React with an AI store assistant and FireTV signage.
+image: /images/holly-valley.jpg
+tech: [react, workers, gemini, analytics, actions]
+links:
+  - { label: Visit the site, href: "https://wilkes-cstore.com" }
+  - { label: View the code, href: "https://github.com/harshbpatel97/holly_valley_website" }

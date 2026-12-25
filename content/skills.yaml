@@ -1,0 +1,13 @@
+# Names come from technologies.yaml.
+- name: Languages
+  tech: [java, typescript, javascript, python, csharp, sql, plsql]
+- name: Frontend
+  tech: [react, angular, flutter, html, css, tailwind, mui]
+- name: Backend and data
+  tech: [boot, mvc, nodejs, graphql, rest, kafka, redis, postgres, mysql, django]
+- name: Cloud
+  tech: [aws, azure, gcp, cloudflare, docker, kubernetes]
+- name: Delivery
+  tech: [terraform, cloudformation, jenkins, actions, devops, gitlab]
+- name: Testing and monitoring
+  tech: [junit, mockito, selenium, cucumber, splunk, datadog, grafana]

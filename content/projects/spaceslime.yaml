@@ -1,0 +1,8 @@
+name: SpaceSlime
+text: A 3D puzzle-platformer by a team of five at Georgia Tech. I built the elevators, navigation, and alarm and lighting animations.
+image: /images/spaceslime.jpg
+tech: [unity]
+video: { youtubeId: 1ukR_CBHn8U, title: SpaceSlime trailer, label: "Watch the trailer, 1:32" }
+links:
+  - { label: Watch the gameplay, href: "https://youtu.be/EhUzAixp8J8" }
+credit: With Tyler Poff, Srikanth Tumati, Eric Krueger and Parth Sutaria

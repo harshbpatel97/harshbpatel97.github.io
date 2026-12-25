@@ -5,6 +5,7 @@ import { schemas } from './schema';
 import type { Content, Problem, Project, Tech, Work } from './types';
 
 type Result = { ok: true; content: Content } | { ok: false; problems: Problem[] };
+const iconPath = (icon: string) => `/icons/${icon}.svg`;
 const TECH_LISTS = new Set(['tech', 'tools', 'screen', 'api', 'queue', 'service', 'database', 'monitoring']);
 
 /** Turns the raw files, keyed by path inside `content/`, into content. Reports every problem at once. */
@@ -45,7 +46,7 @@ export function parseContent(files: Record<string, string>): Result {
       return value.map((id: string): Tech => {
         const tech = technologies && Object.hasOwn(technologies, id) ? technologies[id] : undefined;
         if (technologies && !tech) report(file, path.join('.'), `"${id}" is not in technologies.yaml`);
-        return { id, name: tech?.name ?? id, icon: `/icons/${tech?.icon}.svg` };
+        return { id, name: tech?.name ?? id, icon: iconPath(tech?.icon ?? id) };
       });
     }
     if (value === null || typeof value !== 'object') return value;
@@ -79,12 +80,13 @@ export function parseContent(files: Record<string, string>): Result {
     if (home.projects.others.includes(home.projects.featured)) report('home.yaml', 'projects.others', 'also lists the featured project');
   }
 
-  if (problems.length || !site || !home || !skills || !education || !contact) return { ok: false, problems };
+  if (problems.length || !site || !home || !technologies || !skills || !education || !contact) return { ok: false, problems };
   const { work: workOrder, projects: projectOrder, ...rest } = home;
   return {
     ok: true,
     content: {
       site, home: rest, skills, education, contact,
+      technologies: Object.entries(technologies).map(([id, t]) => ({ id, name: t.name, icon: iconPath(t.icon) })),
       work: workOrder.map((s) => work.get(s)!),
       projects: { featured: projects.get(projectOrder.featured)!, others: projectOrder.others.map((s) => projects.get(s)!) },
     },

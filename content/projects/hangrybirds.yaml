@@ -1,0 +1,29 @@
+name: HangryBirds
+tagline: Rate the dish, not just the restaurant.
+text: A web app for finding, rating and reviewing individual menu items. Built in 2020.
+image: /images/hangrybirds.jpg
+tech: [python, django, mysql, gcp]
+video: { youtubeId: TgPGg7zzo0U, title: HangryBirds demo video, label: "Watch the demo, 5 min" }
+
+page:
+  tagline: Rate the dish, not just the restaurant.
+  facts:
+    - { label: Built, value: "2020, at UNC Charlotte" }
+    - { label: Stack, value: "Python, Django, MySQL" }
+    - { label: Hosted on, value: Google Cloud }
+  sections:
+    - heading: The problem
+      text: Review sites rate the restaurant and its service. They do not tell you which dish to order.
+    - heading: What it does
+      features:
+        - { name: Review, text: "Rate a dish, then edit or delete your reviews." }
+        - { name: Search, text: Look up a dish or a restaurant by name. }
+        - { name: Suggest, text: Request a menu item that is missing. }
+        - { name: Moderate, text: Admins approve or decline requests and remove spam. }
+    - heading: How it works
+      flow:
+        steps:
+          - { name: Browser, tech: [html, css, javascript] }
+          - { name: Django app, tech: [python, django, appengine] }
+          - { name: Database, tech: [mysql, cloudsql] }
+        note: Users, restaurants, menu items, reviews and pending requests are related tables. Sign-in uses sessions, and passwords are hashed.

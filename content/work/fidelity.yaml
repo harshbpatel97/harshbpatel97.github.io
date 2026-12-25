@@ -1,0 +1,43 @@
+name: Fidelity
+logo: /images/logo-fidelity.png
+role: Associate, then Software Engineer
+dates: 2020 to 2024
+summary: Event-driven serverless processing on AWS, and the pipelines that shipped it.
+points:
+  - Built a serverless Spring Boot application on AWS
+  - Implemented a dynamic rules engine in PL/SQL
+  - Set up monitoring, alerts and disaster recovery
+
+stack:
+  screen: [angular, typescript]
+  api: [apigateway, rest]
+  queue: [sqs, sns, eventbridge]
+  service: [java, boot, lambda, stepfunctions]
+  database: [plsql, s3]
+  monitoring: [datadog]
+tools: [terraform, cloudformation, jenkins, udeploy, kubernetes, iam, junit, mockito]
+
+page:
+  tagline: Event-driven systems on AWS.
+  facts:
+    - { label: December 2021 to December 2024, value: Software Engineer }
+    - { label: June 2020 to December 2021, value: Associate Software Engineer }
+    - { label: Location, value: "Durham, North Carolina" }
+  sections:
+    - heading: Serverless
+      text: I built and deployed a Spring Boot application on AWS that processes events at scale with less operational work.
+      tech: [java, boot, lambda, stepfunctions, sqs, sns, eventbridge, apigateway, s3]
+    - heading: Frontend
+      text: I also worked on the frontend, in AngularJS and TypeScript.
+      tech: [angular, typescript]
+    - heading: Data
+      text: I wrote and tuned PL/SQL procedures that extract complex datasets and run a dynamic rules engine.
+      tech: [plsql, rest, swagger]
+    - heading: Delivery
+      text: I built and maintained CI/CD pipelines and infrastructure as code for faster, more reliable releases.
+      tech: [terraform, cloudformation, jenkins, udeploy, kubernetes, junit, mockito]
+    - heading: Operations
+      text: I set up monitoring dashboards, automated alerts and a disaster recovery strategy for AWS workloads.
+      tech: [datadog, iam, controlm, cron, linux]
+    - heading: Mentoring
+      text: I guided junior engineers on system design, code quality and development practices.
