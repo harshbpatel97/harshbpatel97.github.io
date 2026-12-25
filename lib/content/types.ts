@@ -6,9 +6,17 @@ export type StopId = (typeof STOPS)[number];
 export type Tech = { id: string; name: string; icon: string };
 
 /** The same shape as the file, with every `tech`, `tools` and `stack` list of names looked up. */
-type Resolve<T> = T extends (infer U)[] ? Resolve<U>[]
-  : T extends object ? { [K in keyof T]: K extends 'tech' | 'tools' ? Tech[] : K extends 'stack' ? Record<StopId, Tech[]> : Resolve<T[K]> }
-  : T;
+type Resolve<T> = T extends (infer U)[]
+  ? Resolve<U>[]
+  : T extends object
+    ? {
+        [K in keyof T]: K extends 'tech' | 'tools'
+          ? Tech[]
+          : K extends 'stack'
+            ? Record<StopId, Tech[]>
+            : Resolve<T[K]>;
+      }
+    : T;
 type File<K extends keyof typeof schemas> = Resolve<z.output<(typeof schemas)[K]>>;
 
 export type Site = File<'site'>;

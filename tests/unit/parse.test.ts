@@ -55,14 +55,19 @@ test.each([
   ['a project twice', '[store]', '[bird]', 'projects.others'],
   ['a section twice', 'skills, education', 'skills, skills', 'sections'],
 ])('listing %s is a problem', (_, from, to, field) => {
-  expect(problems(edit('home.yaml', from, to))).toEqual([expect.objectContaining({ file: 'home.yaml', field })]);
-});
-
-test.each(['http://x.com', 'mailto:someone@x.com', 'javascript:alert(1)', 'example.com'])('the link %s is refused', (href) => {
-  expect(problems(edit('projects/store.yaml', 'https://example.com', href))).toEqual([
-    expect.objectContaining({ file: 'projects/store.yaml', field: 'links.0.href' }),
+  expect(problems(edit('home.yaml', from, to))).toEqual([
+    expect.objectContaining({ file: 'home.yaml', field }),
   ]);
 });
+
+test.each(['http://x.com', 'mailto:someone@x.com', 'javascript:alert(1)', 'example.com'])(
+  'the link %s is refused',
+  (href) => {
+    expect(problems(edit('projects/store.yaml', 'https://example.com', href))).toEqual([
+      expect.objectContaining({ file: 'projects/store.yaml', field: 'links.0.href' }),
+    ]);
+  },
+);
 
 test('colors must be six-digit hex', () => {
   expect(problems(edit('site.yaml', '#ffd02e', 'yellow'))).toEqual([
@@ -75,7 +80,9 @@ test('broken files are all reported together', () => {
   all['skills.yaml'] = '';
   all['site.yaml'] = 'title: "unclosed';
   all['contact.yaml'] = '# only a comment';
-  expect(new Set(problems(all).map((p) => p.file))).toEqual(new Set(['skills.yaml', 'site.yaml', 'contact.yaml']));
+  expect(new Set(problems(all).map((p) => p.file))).toEqual(
+    new Set(['skills.yaml', 'site.yaml', 'contact.yaml']),
+  );
 });
 
 test('a missing required file is reported', () => {
@@ -94,4 +101,9 @@ test('a phone number anywhere is refused', () => {
   expect(problems(edit('home.yaml', 'An intro', 'Call 555-010-0199'))).toEqual([
     expect.objectContaining({ file: 'home.yaml' }),
   ]);
+});
+
+test('a plain number is fine where text is expected', () => {
+  const result = parseContent(edit('work/acme.yaml', '2020 to 2024', '2018'));
+  expect(result.ok && result.content.work[1]!.dates).toBe('2018');
 });

@@ -11,7 +11,9 @@ const TECH_LISTS = new Set(['tech', 'tools', 'screen', 'api', 'queue', 'service'
 /** Turns the raw files, keyed by path inside `content/`, into content. Reports every problem at once. */
 export function parseContent(files: Record<string, string>): Result {
   const problems: Problem[] = [];
-  const report = (file: string, field: string, message: string) => { problems.push({ file, field, message }); };
+  const report = (file: string, field: string, message: string) => {
+    problems.push({ file, field, message });
+  };
 
   function read<S extends z.ZodType>(file: string, schema: S): z.output<S> | undefined {
     const raw = files[file];
@@ -30,7 +32,11 @@ export function parseContent(files: Record<string, string>): Result {
       if (issue.code === 'unrecognized_keys') {
         for (const key of issue.keys) report(file, [...issue.path, key].join('.'), 'is not a known field');
       } else {
-        report(file, issue.path.join('.'), issue.message.includes('received undefined') ? 'is missing' : issue.message);
+        report(
+          file,
+          issue.path.join('.'),
+          issue.message.includes('received undefined') ? 'is missing' : issue.message,
+        );
       }
     }
   }
@@ -42,7 +48,8 @@ export function parseContent(files: Record<string, string>): Result {
   // Replaces each list of technology names with the technologies themselves.
   function resolve(file: string, value: unknown, path: string[] = []): unknown {
     if (Array.isArray(value)) {
-      if (!TECH_LISTS.has(path.at(-1) ?? '')) return value.map((v, i) => resolve(file, v, [...path, String(i)]));
+      if (!TECH_LISTS.has(path.at(-1) ?? ''))
+        return value.map((v, i) => resolve(file, v, [...path, String(i)]));
       return value.map((id: string): Tech => {
         const tech = technologies && Object.hasOwn(technologies, id) ? technologies[id] : undefined;
         if (technologies && !tech) report(file, path.join('.'), `"${id}" is not in technologies.yaml`);
@@ -57,13 +64,16 @@ export function parseContent(files: Record<string, string>): Result {
     return data === undefined ? undefined : (resolve(file, data) as T);
   };
 
-  const folder = <T>(name: string, schema: z.ZodType) => new Map(
-    Object.keys(files).filter((f) => f.startsWith(`${name}/`)).map((file) => {
-      const slug = file.slice(name.length + 1).replace(/\.yaml$/, '');
-      const item = load<T>(file, schema);
-      return [slug, item && { ...item, slug }] as const;
-    }),
-  );
+  const folder = <T>(name: string, schema: z.ZodType) =>
+    new Map(
+      Object.keys(files)
+        .filter((f) => f.startsWith(`${name}/`))
+        .map((file) => {
+          const slug = file.slice(name.length + 1).replace(/\.yaml$/, '');
+          const item = load<T>(file, schema);
+          return [slug, item && { ...item, slug }] as const;
+        }),
+    );
   const skills = load<Content['skills']>('skills.yaml', schemas.skills);
   const education = load<Content['education']>('education.yaml', schemas.education);
   const contact = load<Content['contact']>('contact.yaml', schemas.contact);
@@ -71,24 +81,40 @@ export function parseContent(files: Record<string, string>): Result {
   const projects = folder<Project>('projects', schemas.project);
 
   if (home) {
-    const listed = [...home.work.map((s) => ['work', s, 'work'] as const),
+    const listed = [
+      ...home.work.map((s) => ['work', s, 'work'] as const),
       ['projects', home.projects.featured, 'projects.featured'] as const,
-      ...home.projects.others.map((s) => ['projects', s, 'projects.others'] as const)];
+      ...home.projects.others.map((s) => ['projects', s, 'projects.others'] as const),
+    ];
     for (const [name, slug, field] of listed) {
-      if (!(name === 'work' ? work : projects).has(slug)) report('home.yaml', field, `lists "${slug}", but ${name}/${slug}.yaml does not exist`);
+      if (!(name === 'work' ? work : projects).has(slug))
+        report('home.yaml', field, `lists "${slug}", but ${name}/${slug}.yaml does not exist`);
     }
-    if (home.projects.others.includes(home.projects.featured)) report('home.yaml', 'projects.others', 'also lists the featured project');
+    if (home.projects.others.includes(home.projects.featured))
+      report('home.yaml', 'projects.others', 'also lists the featured project');
   }
 
-  if (problems.length || !site || !home || !technologies || !skills || !education || !contact) return { ok: false, problems };
+  if (problems.length || !site || !home || !technologies || !skills || !education || !contact)
+    return { ok: false, problems };
   const { work: workOrder, projects: projectOrder, ...rest } = home;
   return {
     ok: true,
     content: {
-      site, home: rest, skills, education, contact,
-      technologies: Object.entries(technologies).map(([id, t]) => ({ id, name: t.name, icon: iconPath(t.icon) })),
+      site,
+      home: rest,
+      skills,
+      education,
+      contact,
+      technologies: Object.entries(technologies).map(([id, t]) => ({
+        id,
+        name: t.name,
+        icon: iconPath(t.icon),
+      })),
       work: workOrder.map((s) => work.get(s)!),
-      projects: { featured: projects.get(projectOrder.featured)!, others: projectOrder.others.map((s) => projects.get(s)!) },
+      projects: {
+        featured: projects.get(projectOrder.featured)!,
+        others: projectOrder.others.map((s) => projects.get(s)!),
+      },
     },
   };
 }

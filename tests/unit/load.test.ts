@@ -14,18 +14,27 @@ afterEach(() => rm(root, { recursive: true }));
 
 const load = () => loadContent(join(root, 'content'), join(root, 'public'));
 const change = async (file: string, from: string, to: string) => {
-  const path = join(root, 'content', file), text = await readFile(path, 'utf8');
+  const path = join(root, 'content', file),
+    text = await readFile(path, 'utf8');
   expect(text).toContain(from);
   await writeFile(path, text.replace(from, to));
 };
 // The smallest PDF that shows one line of text.
 const pdf = (line: string) => {
   const stream = `BT /F1 12 Tf 20 100 Td (${line}) Tj ET`;
-  const objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+  const objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
     '<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
-    `<</Length ${stream.length}>>stream\n${stream}\nendstream`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+    `<</Length ${stream.length}>>stream\n${stream}\nendstream`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+  ];
   let out = '%PDF-1.4\n';
-  const offsets = objects.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj${o}endobj\n`; return at; });
+  const offsets = objects.map((o, i) => {
+    const at = out.length;
+    out += `${i + 1} 0 obj${o}endobj\n`;
+    return at;
+  });
   const start = out.length;
   out += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
   return `${out}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`;
@@ -76,7 +85,9 @@ test('a missing resume is named', async () => {
 
 test('a resume with a phone number is refused', async () => {
   await addResume('Call 555-010-0199');
-  await expect(load()).rejects.toThrow('site.yaml: resume: the PDF contains something that looks like a phone number');
+  await expect(load()).rejects.toThrow(
+    'site.yaml: resume: the PDF contains something that looks like a phone number',
+  );
 });
 
 test('a resume without one is accepted', async () => {
