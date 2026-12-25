@@ -1,5 +1,85 @@
+import { notFound } from 'next/navigation';
+import { Fragment, type ReactNode } from 'react';
+import { DetailPage } from '@/components/DetailPage';
+import { Education, Skills } from '@/components/Facts';
+import { Footer } from '@/components/Footer';
+import { Header } from '@/components/Header';
+import { Projects } from '@/components/Projects';
+import { WorkList } from '@/components/WorkList';
+import { details, nextLinks, pagePaths } from '@/lib/content/paths';
+import type { Content, SectionId } from '@/lib/content/types';
+import { getContent } from '@/lib/site';
+
+// One route covers every page. A separate route for detail pages breaks the export when there are none.
 export const dynamicParams = false;
-export const generateStaticParams = () => [{ path: [] as string[] }];
-export default function Page() {
-  return <main />;
+export const generateStaticParams = async () => pagePaths(await getContent()).map((path) => ({ path }));
+
+type Props = { params: Promise<{ path?: string[] }> };
+
+export default async function Page({ params }: Props) {
+  const { path = [] } = await params,
+    content = await getContent();
+  const {
+    site: { labels, resume },
+    home,
+    contact,
+  } = content;
+  return (
+    <>
+      <Header labels={labels} sections={home.sections} resume={resume} />
+      <main id="main">
+        {path.length ? <Detail content={content} path={path} /> : <Home content={content} />}
+      </main>
+      {home.sections.includes('contact') && (
+        <Footer contact={contact} resume={resume} resumeLabel={labels.resumeButton} />
+      )}
+    </>
+  );
+}
+
+function Home({
+  content: {
+    site: { labels },
+    home,
+    work,
+    projects,
+    skills,
+    education,
+  },
+}: {
+  content: Content;
+}) {
+  const sections: Record<Exclude<SectionId, 'contact'>, ReactNode> = {
+    work: <WorkList work={work} stops={home.stops} labels={labels} />,
+    projects: <Projects projects={projects} labels={labels} />,
+    skills: <Skills skills={skills} heading={labels.skillsHeading} />,
+    education: <Education education={education} heading={labels.educationHeading} />,
+  };
+  return (
+    <>
+      <h1>{home.headline}</h1>
+      {home.sections.map((s) => s !== 'contact' && <Fragment key={s}>{sections[s]}</Fragment>)}
+    </>
+  );
+}
+
+function Detail({ content, path: [kind, slug] }: { content: Content; path: string[] }) {
+  const detail = details(content).find((d) => d.kind === kind && d.item.slug === slug);
+  if (!detail) notFound();
+  const { labels } = content.site,
+    { name, page } = detail.item,
+    next = nextLinks(content, detail);
+  const shared = { name, page, next, nextLabel: labels.morePages };
+  if (detail.kind === 'work')
+    return (
+      <DetailPage {...shared} logo={detail.item.logo} back={{ href: '/#work', label: labels.allWork }} />
+    );
+  const { video, image } = detail.item;
+  return (
+    <DetailPage
+      {...shared}
+      film={video && { video, image }}
+      back={{ href: '/#projects', label: labels.allProjects }}
+    />
+  );
 }

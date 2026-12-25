@@ -1,0 +1,28 @@
+'use client';
+import { useState } from 'react';
+import type { Video as VideoType } from '@/lib/content/types';
+
+type Props = { video: VideoType; image: string; name: string };
+
+/** Shows a local picture, and contacts YouTube only after a click. */
+export function Video({ video, image, name }: Props) {
+  const [playing, setPlaying] = useState(false);
+  if (playing) {
+    return (
+      <div className="media">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`}
+          title={video.title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+    );
+  }
+  return (
+    <button className="media video" aria-label={`${video.label}: ${name}`} onClick={() => setPlaying(true)}>
+      <img src={image} alt="" />
+      <span className="play">{video.label}</span>
+    </button>
+  );
+}
