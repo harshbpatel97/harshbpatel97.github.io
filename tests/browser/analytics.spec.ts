@@ -14,6 +14,9 @@ const { ask, privacy } = analytics ?? ({ ask: {}, privacy: {} } as NonNullable<t
 // A page may still be loading pictures when its test ends. Those requests no longer matter.
 test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 
+// Only the domain counts. The site's own googlecloud.svg icon is not a request to Google.
+const GOOGLE = /^https:\/\/[^/]*(google|doubleclick)/;
+
 type Sent = { name: string; item?: string; page_location?: string; page_title?: string };
 
 /** Serves the local build at the live address and answers for Google, so nothing real is sent. */
@@ -23,7 +26,7 @@ async function visit(page: Page, path = '/') {
     const { pathname, search } = new URL(route.request().url());
     await route.fulfill({ response: await route.fetch({ url: `http://localhost:4180${pathname}${search}` }) });
   });
-  await page.route(/google|doubleclick/, (route) => {
+  await page.route(GOOGLE, (route) => {
     toGoogle.push(route.request().url());
     return route.fulfill({ contentType: 'text/javascript', body: '' });
   });
@@ -177,8 +180,8 @@ test.describe('outside Europe', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await visit(page);
-    await page.unroute(/google|doubleclick/);
-    await page.route(/google|doubleclick/, (route) => route.abort());
+    await page.unroute(GOOGLE);
+    await page.route(GOOGLE, (route) => route.abort());
     await page.reload({ waitUntil: 'networkidle' });
     await button(page, home.button).click();
     await expect(page.getByText(`1 ${site.labels.handled}`, { exact: true })).toBeVisible({ timeout: 20_000 });
@@ -256,7 +259,7 @@ test.describe('in Europe', () => {
 
 test('nothing is counted at a local address', async ({ page }) => {
   const toGoogle: string[] = [];
-  await page.route(/google|doubleclick/, (route) => {
+  await page.route(GOOGLE, (route) => {
     toGoogle.push(route.request().url());
     return route.abort();
   });
