@@ -1,0 +1,43 @@
+/* Fonts, sizes, spacing and colors. The mockups and the site both use this file. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../public/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+  --text-item: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --text-title: clamp(2.5rem, 1.5rem + 4.4vw, 5rem);
+  --text-hero: clamp(2.625rem, 1.2rem + 6.2vw, 6.25rem);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --space-6: clamp(4rem, 2.5rem + 7vw, 8.5rem);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --page: 78rem;
+
+  --paper: light-dark(#fbfaf7, #101216);
+  --ink: light-dark(#14161a, #edece8);
+  --muted: light-dark(#555a63, #a9adb5);
+  --line: light-dark(#d9d6ce, #30343b);
+  --raised: light-dark(#f0eee8, #1a1d23);
+
+  /* Phase 1 moves these to content/site.yaml. */
+  --accent: light-dark(#17366f, #a3c0ff);
+  --on-accent: light-dark(#ffffff, #101216);
+  --band: light-dark(#17366f, #182a52);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
