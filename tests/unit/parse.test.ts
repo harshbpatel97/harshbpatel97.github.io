@@ -1,0 +1,97 @@
+import { expect, test } from 'vitest';
+import { parseContent } from '@/lib/content/parse';
+import { edit, files } from './fixture';
+
+const problems = (all: Record<string, string>) => {
+  const result = parseContent(all);
+  return result.ok ? [] : result.problems;
+};
+
+test('valid files become ordered content with technologies looked up', () => {
+  const result = parseContent(files());
+  if (!result.ok) throw new Error(JSON.stringify(result.problems));
+  const { work, projects } = result.content;
+  expect(work.map((w) => w.slug)).toEqual(['zeta', 'acme']);
+  expect(work[1]!.stack.api).toEqual([
+    { id: 'rest', name: 'REST', icon: '/icons/rest.svg' },
+    { id: 'java', name: 'Java', icon: '/icons/java.svg' },
+  ]);
+  expect(work[1]!.stack.queue).toEqual([]);
+  expect(projects.featured.slug).toBe('bird');
+  expect(projects.others.map((p) => p.slug)).toEqual(['store']);
+});
+
+test('an unknown field is reported by file and name', () => {
+  expect(problems(edit('work/acme.yaml', 'role:', 'ordr: 1\nrole:'))).toEqual([
+    expect.objectContaining({ file: 'work/acme.yaml', field: 'ordr' }),
+  ]);
+});
+
+test('a missing field says it is missing', () => {
+  expect(problems(edit('work/acme.yaml', 'summary: Things\n', ''))).toEqual([
+    { file: 'work/acme.yaml', field: 'summary', message: 'is missing' },
+  ]);
+});
+
+test('a listed company or project without a file is named', () => {
+  expect(problems(edit('home.yaml', 'acme]', 'nowhere]'))[0]!.message).toContain('work/nowhere.yaml');
+  expect(problems(edit('home.yaml', '[store]', '[nothing]'))[0]!.message).toContain('projects/nothing.yaml');
+});
+
+test('an unknown technology is named with its place', () => {
+  const [problem] = problems(edit('work/acme.yaml', '[rest, java]', '[rest, jvaa]'));
+  expect(problem).toMatchObject({ file: 'work/acme.yaml', field: 'stack.api' });
+  expect(problem!.message).toContain('jvaa');
+});
+
+test('all six stops are required', () => {
+  expect(problems(edit('home.yaml', '  queue: { name: Queue, line: Three }\n', ''))).toEqual([
+    { file: 'home.yaml', field: 'stops.queue', message: 'is missing' },
+  ]);
+});
+
+test.each([
+  ['a company twice', '[zeta, acme]', '[zeta, zeta]', 'work'],
+  ['a project twice', '[store]', '[bird]', 'projects.others'],
+  ['a section twice', 'skills, education', 'skills, skills', 'sections'],
+])('listing %s is a problem', (_, from, to, field) => {
+  expect(problems(edit('home.yaml', from, to))).toEqual([expect.objectContaining({ file: 'home.yaml', field })]);
+});
+
+test.each(['http://x.com', 'mailto:someone@x.com', 'javascript:alert(1)', 'example.com'])('the link %s is refused', (href) => {
+  expect(problems(edit('projects/store.yaml', 'https://example.com', href))).toEqual([
+    expect.objectContaining({ file: 'projects/store.yaml', field: 'links.0.href' }),
+  ]);
+});
+
+test('colors must be six-digit hex', () => {
+  expect(problems(edit('site.yaml', '#ffd02e', 'yellow'))).toEqual([
+    expect.objectContaining({ file: 'site.yaml', field: 'colors.event' }),
+  ]);
+});
+
+test('broken files are all reported together', () => {
+  const all = files();
+  all['skills.yaml'] = '';
+  all['site.yaml'] = 'title: "unclosed';
+  all['contact.yaml'] = '# only a comment';
+  expect(new Set(problems(all).map((p) => p.file))).toEqual(new Set(['skills.yaml', 'site.yaml', 'contact.yaml']));
+});
+
+test('a missing required file is reported', () => {
+  const all = files();
+  delete all['education.yaml'];
+  expect(problems(all)).toEqual([expect.objectContaining({ file: 'education.yaml' })]);
+});
+
+test('a file that is not listed is still checked', () => {
+  const all = { ...files(), 'projects/draft.yaml': 'name: Draft' };
+  expect(problems(all).every((p) => p.file === 'projects/draft.yaml')).toBe(true);
+  expect(problems(all).length).toBeGreaterThan(0);
+});
+
+test('a phone number anywhere is refused', () => {
+  expect(problems(edit('home.yaml', 'An intro', 'Call 555-010-0199'))).toEqual([
+    expect.objectContaining({ file: 'home.yaml' }),
+  ]);
+});
