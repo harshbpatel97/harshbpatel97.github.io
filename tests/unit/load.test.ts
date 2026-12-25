@@ -1,9 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { loadContent } from '@/lib/content/load';
-import { pdf } from '../pdf.mjs';
 import { edit, files } from './fixture';
 
 let root: string;
@@ -15,14 +14,16 @@ const load = async (content = files()) => {
   for (const [file, text] of Object.entries(content)) await put(`content/${file}`, text);
   return loadContent(join(root, 'content'), join(root, 'public'));
 };
-const withResume = () => edit('site.yaml', 'colors:', 'resume: /files/resume.pdf\ncolors:');
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'portfolio-'));
   for (const f of ['icons/java.svg', 'icons/rest.svg', 'icons/sql.svg']) await put(`public/${f}`);
   for (const f of ['acme.png', 'zeta.png', 'bird.jpg', 'store.jpg']) await put(`public/images/${f}`);
 });
-afterEach(() => rm(root, { recursive: true }));
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await rm(root, { recursive: true });
+});
 
 test('the content of this site is valid', async () => {
   await expect(loadContent('content', 'public')).resolves.toBeDefined();
@@ -50,20 +51,8 @@ test('every problem is in one message', async () => {
   await expect(load(content)).rejects.toThrow(/work\/acme\.yaml: rolle:[^]*projects\/store\.yaml: txet:/);
 });
 
-test('a missing resume is named', async () => {
-  await expect(load(withResume())).rejects.toThrow(
-    'site.yaml: resume: public/files/resume.pdf does not exist',
-  );
-});
-
-test('a resume with a phone number is refused', async () => {
-  await put('public/files/resume.pdf', pdf('Call 555-010-0199'));
-  await expect(load(withResume())).rejects.toThrow(
-    'site.yaml: resume: the PDF contains something that looks like a phone number',
-  );
-});
-
-test('a resume without one is accepted', async () => {
-  await put('public/files/resume.pdf', pdf('Senior engineer, 2020 to 2024'));
-  expect((await load(withResume())).site.resume).toBe('/files/resume.pdf');
+test('the resume link comes from RESUME_URL', async () => {
+  const link = 'https://drive.google.com/file/d/FAKE_resume-id/view';
+  vi.stubEnv('RESUME_URL', link);
+  expect((await load()).site.resume).toBe(link);
 });

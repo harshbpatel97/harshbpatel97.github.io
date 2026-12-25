@@ -2,17 +2,16 @@
 // Nothing here depends on what the site says today.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { parse, stringify } from 'yaml';
-import { pdf } from './pdf.mjs';
 
 const run = promisify(execFile);
 const root = '.content-builds';
-const resume = `test-resume-${process.pid}.pdf`;
+const resume = 'https://drive.google.com/file/d/FAKE_resume-id/view?usp=sharing';
 const tsconfig = await readFile('tsconfig.json', 'utf8'); // Next.js edits this during a build
 
-async function build(name, change, analyticsId = 'G-TEST000000') {
+async function build(name, change, { analyticsId = 'G-TEST000000', resumeUrl = resume } = {}) {
   const content = `${root}/${name}-content`;
   const out = `${root}/${name}`;
   await cp('content', content, { recursive: true });
@@ -25,6 +24,7 @@ async function build(name, change, analyticsId = 'G-TEST000000') {
   const env = {
     ...process.env,
     ANALYTICS_ID: analyticsId,
+    RESUME_URL: resumeUrl,
     CONTENT_DIR: content,
     NEXT_DIST_DIR: out,
     NEXT_TELEMETRY_DISABLED: '1',
@@ -49,8 +49,6 @@ const company = (name, more) => ({ name, logo: image, role: 'Engineer', dates: 2
 
 try {
   await rm(root, { recursive: true, force: true });
-  await mkdir('public/files', { recursive: true });
-  await writeFile(`public/files/${resume}`, pdf('Senior engineer, 2020 to 2024'));
 
   const edited = await build('edited', async (edit, write) => {
     await edit('home.yaml', (h) => {
@@ -58,9 +56,6 @@ try {
       h.sections = ['projects', 'work', 'contact'];
       h.work = ['second', 'first', 'bare'];
       h.projects = { featured: 'brand-new', others: [] };
-    });
-    await edit('site.yaml', (s) => {
-      s.resume = `/files/${resume}`;
     });
     await edit('technologies.yaml', (t) => {
       t.brandnewtech = { name: 'Brand New Tech', icon: 'rest' };
@@ -82,11 +77,7 @@ try {
   assert.ok(html.indexOf('id="projects"') < html.indexOf('id="work"'), 'sections follow the new order');
   assert.ok(html.indexOf('<h3>Second') < html.indexOf('<h3>First'), 'companies follow the new order');
   assert.doesNotMatch(html, /Hidden group/, 'a section that is not listed is hidden');
-  assert.equal(
-    html.split(`href="/files/${resume}"`).length - 1,
-    2,
-    'the resume is linked at the top and bottom',
-  );
+  assert.equal(html.split(`href="${resume}"`).length - 1, 2, 'the resume is linked at the top and bottom');
   assert.match(
     card('First'),
     /src="\/icons\/rest\.svg"[^>]*>Brand New Tech</,
@@ -112,7 +103,7 @@ try {
       h.sections = ['work', 'contact'];
     });
   };
-  const noPages = await build('no-pages', removePages, '');
+  const noPages = await build('no-pages', removePages, { analyticsId: '', resumeUrl: '' });
   assert.equal(noPages.error, undefined);
   assert.deepEqual(noPages.pages, []);
   assert.doesNotMatch(
@@ -121,7 +112,8 @@ try {
     'nothing links to a hidden page or section',
   );
   assert.doesNotMatch(noPages.html, /\/privacy|Google/, 'no trace of visitor counting without an ID');
-  console.log('ok  no detail pages, no visitor counting');
+  assert.doesNotMatch(noPages.html, /resume_open/, 'no resume links without RESUME_URL');
+  console.log('ok  no detail pages, no visitor counting, no resume');
 
   const broken = await build('broken', (edit) =>
     edit(`work/${home.work[0]}.yaml`, (w) => {
@@ -133,5 +125,4 @@ try {
 } finally {
   await writeFile('tsconfig.json', tsconfig);
   await rm(root, { recursive: true, force: true });
-  await rm(`public/files/${resume}`, { force: true });
 }

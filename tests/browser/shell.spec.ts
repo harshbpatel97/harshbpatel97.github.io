@@ -60,11 +60,11 @@ test('an unknown address shows the not-found page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(home.headline);
 });
 
-test('resume links appear only when there is a resume', async ({ page, request }) => {
+test('resume links appear only when there is a resume', async ({ page }) => {
   await page.goto('/');
-  const links = page.locator('a[href$=".pdf"]');
+  const links = page.locator('[data-event="resume_open"]');
   await expect(links).toHaveCount(site.resume ? (home.sections.includes('contact') ? 2 : 1) : 0);
-  if (site.resume) expect((await request.get(site.resume)).headers()['content-type']).toContain('pdf');
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', site.resume!);
 });
 
 test('the way to get in touch is on the page', async ({ page }) => {
