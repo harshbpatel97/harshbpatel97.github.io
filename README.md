@@ -54,7 +54,7 @@ links:
 
 **Add or replace the resume.** Save the PDF as `public/files/resume.pdf`, replacing the one there. The current file is a placeholder. To hide the resume links, put a `#` before `resume:` in `site.yaml`.
 
-**Count visits.** The `analytics` block in `site.yaml` holds the Google Analytics ID and all the words for the visitor bar and the privacy page. Delete the block to turn everything off. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
+**Count visits.** Set the repository variable `ANALYTICS_ID` to the Google Analytics ID (`G-...`), under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. Without the variable there is no counting, visitor bar or privacy page. The words for them are in the `analytics` block of `site.yaml`. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
 
 In Google Analytics, keep "Enhanced measurement" off for this site. The site sends its own events, and both together count some twice.
 
@@ -81,6 +81,8 @@ npm run build
 npm run test:browser    # after a build: the site, in Chrome, at desktop and phone sizes
 npm run test:content    # rebuilds the site with edited content
 ```
+
+To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`.
 
 ## How it fits together
 

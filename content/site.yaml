@@ -7,10 +7,9 @@ url: https://harshbpatel97.github.io
 # To hide the resume links, put a # before the next line.
 resume: /files/resume.pdf
 
-# Counts visits with Google Analytics. Delete this block to turn all of it off, including /privacy.
+# The words for counting visits. Counting is on only when ANALYTICS_ID is set (see the README).
 # `ask` is the bar that only visitors in Europe see.
 analytics:
-  id: G-XXXXXXXXXX
   ask:
     name: Visit counting
     text: May I count your visit with Google Analytics? It uses cookies and shows me which pages people read.

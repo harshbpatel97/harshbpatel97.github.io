@@ -12,7 +12,7 @@ const root = '.content-builds';
 const resume = `test-resume-${process.pid}.pdf`;
 const tsconfig = await readFile('tsconfig.json', 'utf8'); // Next.js edits this during a build
 
-async function build(name, change) {
+async function build(name, change, analyticsId = 'G-TEST000000') {
   const content = `${root}/${name}-content`;
   const out = `${root}/${name}`;
   await cp('content', content, { recursive: true });
@@ -22,7 +22,13 @@ async function build(name, change) {
     await writeFile(`${content}/${file}`, stringify(data));
   };
   await change(edit, (file, data) => writeFile(`${content}/${file}`, stringify(data)));
-  const env = { ...process.env, CONTENT_DIR: content, NEXT_DIST_DIR: out, NEXT_TELEMETRY_DISABLED: '1' };
+  const env = {
+    ...process.env,
+    ANALYTICS_ID: analyticsId,
+    CONTENT_DIR: content,
+    NEXT_DIST_DIR: out,
+    NEXT_TELEMETRY_DISABLED: '1',
+  };
   try {
     await run('npx', ['next', 'build'], { env, maxBuffer: 1e8 });
   } catch (error) {
@@ -95,7 +101,9 @@ try {
   );
   console.log('ok  text, order, hidden sections, a resume, and new technologies, companies and projects');
 
-  const noPages = await build('no-pages', async (edit) => {
+  assert.match(html, /href="\/privacy"/, 'counting visits comes with a privacy page');
+
+  const removePages = async (edit) => {
     for (const slug of home.work)
       await edit(`work/${slug}.yaml`, (w) => {
         delete w.page;
@@ -103,10 +111,8 @@ try {
     await edit('home.yaml', (h) => {
       h.sections = ['work', 'contact'];
     });
-    await edit('site.yaml', (s) => {
-      delete s.analytics;
-    });
-  });
+  };
+  const noPages = await build('no-pages', removePages, '');
   assert.equal(noPages.error, undefined);
   assert.deepEqual(noPages.pages, []);
   assert.doesNotMatch(
@@ -114,7 +120,7 @@ try {
     /#projects|href="\/(work|projects)\//,
     'nothing links to a hidden page or section',
   );
-  assert.doesNotMatch(noPages.html, /\/privacy|Google/, 'no trace of visitor counting without its block');
+  assert.doesNotMatch(noPages.html, /\/privacy|Google/, 'no trace of visitor counting without an ID');
   console.log('ok  no detail pages, no visitor counting');
 
   const broken = await build('broken', (edit) =>

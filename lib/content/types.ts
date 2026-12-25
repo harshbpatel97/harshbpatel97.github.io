@@ -19,7 +19,11 @@ type Resolve<T> = T extends (infer U)[]
     : T;
 type File<K extends keyof typeof schemas> = Resolve<z.output<(typeof schemas)[K]>>;
 
-export type Site = File<'site'>;
+type SiteFile = File<'site'>;
+export type Site = Omit<SiteFile, 'analytics'> & {
+  /** Present only when visits are counted. The ID comes from the environment. */
+  analytics?: NonNullable<SiteFile['analytics']> & { id: string };
+};
 export type Labels = Site['labels'];
 export type Home = Omit<File<'home'>, 'work' | 'projects'>;
 export type SectionId = Home['sections'][number];

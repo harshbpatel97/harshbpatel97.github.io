@@ -8,8 +8,11 @@ type Result = { ok: true; content: Content } | { ok: false; problems: Problem[] 
 const iconPath = (icon: string) => `/icons/${icon}.svg`;
 const TECH_LISTS = new Set(['tech', 'tools', 'screen', 'api', 'queue', 'service', 'database', 'monitoring']);
 
-/** Turns the raw files, keyed by path inside `content/`, into content. Reports every problem at once. */
-export function parseContent(files: Record<string, string>): Result {
+/**
+ * Turns the raw files, keyed by path inside `content/`, into content. Reports every problem at once.
+ * Without an analytics ID, visits are not counted.
+ */
+export function parseContent(files: Record<string, string>, analyticsId?: string): Result {
   const problems: Problem[] = [];
   const report = (file: string, field: string, message: string) => {
     problems.push({ file, field, message });
@@ -95,13 +98,17 @@ export function parseContent(files: Record<string, string>): Result {
       report('home.yaml', 'projects.others', 'also lists the featured project');
   }
 
+  if (analyticsId && !/^G-[A-Z0-9]{6,12}$/.test(analyticsId))
+    report('ANALYTICS_ID', '', 'must look like G-ABC123DEF4');
+
   if (problems.length || !site || !home || !technologies || !skills || !education || !contact)
     return { ok: false, problems };
+  const { analytics, ...restOfSite } = site;
   const { work: workOrder, projects: projectOrder, ...rest } = home;
   return {
     ok: true,
     content: {
-      site,
+      site: { ...restOfSite, ...(analytics && analyticsId && { analytics: { id: analyticsId, ...analytics } }) },
       home: rest,
       skills,
       education,

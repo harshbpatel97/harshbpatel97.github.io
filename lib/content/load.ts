@@ -32,7 +32,7 @@ export async function loadContent(
   const files = await Promise.all(
     names.map(async (n) => [n.replaceAll('\\', '/'), await readFile(join(dir, n), 'utf8')]),
   );
-  const result = parseContent(Object.fromEntries(files));
+  const result = parseContent(Object.fromEntries(files), process.env.ANALYTICS_ID);
   if (!result.ok) throw fail(result.problems);
 
   const { content } = result,

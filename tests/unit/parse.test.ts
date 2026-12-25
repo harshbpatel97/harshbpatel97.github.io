@@ -114,9 +114,11 @@ test('a site address with a slash at the end is refused', () => {
   ]);
 });
 
-const analytics = `
+const words = edit(
+  'site.yaml',
+  '\nlabels:',
+  `
 analytics:
-  id: G-ABC123DEF4
   ask: { name: Visits, text: May I?, accept: Accept, decline: Decline }
   privacy:
     link: Privacy
@@ -127,17 +129,22 @@ analytics:
     stop: Stop
     off: Not counted
     allow: Allow
-labels:`;
+labels:`,
+);
+const counting = (all: Record<string, string>, id?: string) => {
+  const result = parseContent(all, id);
+  return result.ok ? result.content.site.analytics : result.problems;
+};
 
-test('visitor counting is optional', () => {
-  const result = parseContent(edit('site.yaml', '\nlabels:', analytics));
-  expect(result.ok && result.content.site.analytics?.id).toBe('G-ABC123DEF4');
-  expect(problems(files())).toEqual([]);
+test('visits are counted only with both an ID and the words', () => {
+  expect(counting(words, 'G-ABC123DEF4')).toMatchObject({ id: 'G-ABC123DEF4', ask: { accept: 'Accept' } });
+  expect(counting(words)).toBeUndefined();
+  expect(counting(words, '')).toBeUndefined(); // GitHub passes an unset variable as empty text
+  expect(counting(files(), 'G-ABC123DEF4')).toBeUndefined();
 });
 
 test('a malformed Google Analytics ID is named', () => {
-  const all = edit('site.yaml', '\nlabels:', analytics.replace('G-ABC123DEF4', 'UA-12345-1'));
-  expect(problems(all)).toEqual([
-    { file: 'site.yaml', field: 'analytics.id', message: 'must look like G-ABC123DEF4' },
+  expect(counting(words, 'UA-12345-1')).toEqual([
+    { file: 'ANALYTICS_ID', field: '', message: 'must look like G-ABC123DEF4' },
   ]);
 });

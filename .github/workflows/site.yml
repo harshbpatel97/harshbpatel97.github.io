@@ -3,6 +3,7 @@ name: Site
 on:
   push:
   pull_request:
+  workflow_dispatch: # The "Run workflow" button, for publishing after a variable changes
 
 permissions:
   contents: read
@@ -15,6 +16,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ANALYTICS_ID: ${{ vars.ANALYTICS_ID }} # Visits are not counted without it
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,7 +40,7 @@ jobs:
   # Off until the repository variable DEPLOY is set to true.
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DEPLOY == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

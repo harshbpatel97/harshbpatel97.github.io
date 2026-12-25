@@ -8,7 +8,7 @@ const { site, home, contact } = content;
 const { analytics } = site;
 const live = new URL(site.url).origin;
 
-test.skip(!analytics, 'content/site.yaml has no analytics block');
+test.skip(!analytics, 'ANALYTICS_ID is not set, so visits are not counted');
 const { ask, privacy } = analytics ?? ({ ask: {}, privacy: {} } as NonNullable<typeof analytics>);
 
 type Sent = { name: string; item?: string; page_location?: string; page_title?: string };

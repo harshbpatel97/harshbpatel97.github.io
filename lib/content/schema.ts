@@ -45,7 +45,6 @@ export const schemas = {
       .optional(),
     analytics: z
       .strictObject({
-        id: z.string().regex(/^G-[A-Z0-9]{6,12}$/, 'must look like G-ABC123DEF4'),
         ask: words('name', 'text', 'accept', 'decline'),
         privacy: z.strictObject({
           link: text,
