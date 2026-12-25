@@ -92,33 +92,42 @@ export function Hero({ home, work, labels, eventColor }: Props) {
       stop();
       setDrawing('plain');
     };
-    import('@/lib/scene')
-      .then(({ createScene }) => {
-        if (stopped) return;
-        const view = createScene(el, { still, eventColor });
-        const point = (e: PointerEvent) => {
-          if (!still) view.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-        };
-        const resized = new ResizeObserver(view.resize);
-        const offTheme = onTheme(() => view.setTheme(getTheme()));
-        view.setTheme(getTheme());
-        resized.observe(el);
-        addEventListener('pointermove', point);
-        el.addEventListener('webglcontextlost', fail);
-        cleanUp = () => {
-          resized.disconnect();
-          offTheme();
-          removeEventListener('pointermove', point);
-          el.removeEventListener('webglcontextlost', fail);
-          view.dispose();
-        };
-        scene.current = view;
-        setDrawing('ready');
-      })
-      .catch(() => {
-        if (!stopped) fail();
-      });
-    return stop;
+    const start = () =>
+      import('@/lib/scene')
+        .then(({ createScene }) => {
+          if (stopped) return;
+          const view = createScene(el, { still, eventColor });
+          const point = (e: PointerEvent) => {
+            if (!still) view.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+          };
+          const resized = new ResizeObserver(view.resize);
+          const offTheme = onTheme(() => view.setTheme(getTheme()));
+          view.setTheme(getTheme());
+          resized.observe(el);
+          addEventListener('pointermove', point);
+          el.addEventListener('webglcontextlost', fail);
+          cleanUp = () => {
+            resized.disconnect();
+            offTheme();
+            removeEventListener('pointermove', point);
+            el.removeEventListener('webglcontextlost', fail);
+            view.dispose();
+          };
+          scene.current = view;
+          setDrawing('ready');
+        })
+        .catch(() => {
+          if (!stopped) fail();
+        });
+    // Safari has no requestIdleCallback.
+    const later = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+    const whenLoaded = () => later(start);
+    if (document.readyState === 'complete') whenLoaded();
+    else addEventListener('load', whenLoaded, { once: true });
+    return () => {
+      removeEventListener('load', whenLoaded);
+      stop();
+    };
   }, [eventColor]);
 
   return (

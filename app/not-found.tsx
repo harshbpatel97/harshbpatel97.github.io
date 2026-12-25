@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { Header } from '@/components/Header';
 import { getContent } from '@/lib/site';
 
+export async function generateMetadata() {
+  const { title } = (await getContent()).site.notFound;
+  return { title };
+}
+
 export default async function NotFound() {
   const {
     site: { labels, resume, notFound },

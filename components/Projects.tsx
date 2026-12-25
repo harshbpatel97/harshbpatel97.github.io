@@ -41,12 +41,12 @@ function Media({ project: { name, image, video, links } }: { project: Project })
   if (link)
     return (
       <a className="media" href={link.href} aria-label={`${link.label}: ${name}`}>
-        <img src={image} alt="" />
+        <img src={image} alt="" loading="lazy" />
       </a>
     );
   return (
     <div className="media">
-      <img src={image} alt="" />
+      <img src={image} alt="" loading="lazy" />
     </div>
   );
 }

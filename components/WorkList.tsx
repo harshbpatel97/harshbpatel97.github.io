@@ -19,7 +19,7 @@ function Job({ work: w, stops, labels }: { work: Work } & Omit<Props, 'work'>) {
   return (
     <article className="job">
       <div className="who">
-        <img src={w.logo} alt="" width={64} height={64} />
+        <img src={w.logo} alt="" loading="lazy" width={64} height={64} />
         <div>
           <p>{w.role}</p>
           <p className="quiet">{w.dates}</p>

@@ -21,7 +21,7 @@ export function Video({ video, image, name }: Props) {
   }
   return (
     <button className="media video" aria-label={`${video.label}: ${name}`} onClick={() => setPlaying(true)}>
-      <img src={image} alt="" />
+      <img src={image} alt="" loading="lazy" />
       <span className="play">{video.label}</span>
     </button>
   );

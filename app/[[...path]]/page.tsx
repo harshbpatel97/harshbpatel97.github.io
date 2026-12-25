@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Fragment, type ReactNode } from 'react';
 import { DetailPage } from '@/components/DetailPage';
@@ -16,6 +17,32 @@ export const dynamicParams = false;
 export const generateStaticParams = async () => pagePaths(await getContent()).map((path) => ({ path }));
 
 type Props = { params: Promise<{ path?: string[] }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { path = [] } = await params,
+    content = await getContent(),
+    { site } = content;
+  const detail = details(content).find((d) => d.kind === path[0] && d.item.slug === path[1]);
+  const title = detail ? `${detail.item.name}, Harsh Patel` : site.title;
+  const description = detail
+    ? `${detail.item.page.tagline} ${detail.kind === 'work' ? detail.item.summary : detail.item.text}`
+    : site.description;
+  const url = [site.url, ...path].join('/');
+  return {
+    metadataBase: new URL(site.url),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+      images: [{ url: '/images/social.png', width: 1200, height: 630, alt: '' }],
+    },
+    twitter: { card: 'summary_large_image' },
+  };
+}
 
 export default async function Page({ params }: Props) {
   const { path = [] } = await params,
