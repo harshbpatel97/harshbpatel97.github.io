@@ -40,7 +40,13 @@ function Media({ project: { name, image, video, links } }: { project: Project })
   const [link] = links;
   if (link)
     return (
-      <a className="media" href={link.href} aria-label={`${link.label}: ${name}`}>
+      <a
+        className="media"
+        href={link.href}
+        aria-label={`${link.label}: ${name}`}
+        data-event="link_open"
+        data-item={`${name}: ${link.label}`}
+      >
         <img src={image} alt="" loading="lazy" />
       </a>
     );
@@ -70,7 +76,13 @@ function Details({ project: p, labels }: { project: Project; labels: Labels }) {
             </Link>
           )}
           {p.links.map((l) => (
-            <a className="link" key={l.href} href={l.href}>
+            <a
+              className="link"
+              key={l.href}
+              href={l.href}
+              data-event="link_open"
+              data-item={`${p.name}: ${l.label}`}
+            >
               {l.label}
             </a>
           ))}

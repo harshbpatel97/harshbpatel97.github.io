@@ -52,7 +52,11 @@ export function Header({ labels, sections, resume }: Props) {
                   </Link>
                 ),
             )}
-            {resume && <a href={resume}>{labels.resume}</a>}
+            {resume && (
+              <a href={resume} data-event="resume_open" data-item="header">
+                {labels.resume}
+              </a>
+            )}
           </nav>
           <button onClick={toggleTheme} aria-label={theme === 'light' ? labels.darkName : labels.lightName}>
             {theme === 'light' ? labels.dark : labels.light}

@@ -54,6 +54,19 @@ links:
 
 **Add or replace the resume.** Save the PDF as `public/files/resume.pdf`, replacing the one there. The current file is a placeholder. To hide the resume links, put a `#` before `resume:` in `site.yaml`.
 
+**Count visits.** The `analytics` block in `site.yaml` holds the Google Analytics ID and all the words for the visitor bar and the privacy page. Delete the block to turn everything off. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
+
+In Google Analytics, keep "Enhanced measurement" off for this site. The site sends its own events, and both together count some twice.
+
+To see where visitors come from, use a labeled link in each place:
+
+| Place | Link |
+|---|---|
+| Resume | `https://harshbpatel97.github.io/?utm_source=resume&utm_medium=pdf` |
+| LinkedIn | `https://harshbpatel97.github.io/?utm_source=linkedin&utm_medium=profile` |
+| GitHub | `https://harshbpatel97.github.io/?utm_source=github&utm_medium=profile` |
+| Applications | `https://harshbpatel97.github.io/?utm_source=application&utm_medium=form` |
+
 Put quotes around text that contains `: ` or ` #`. YAML gives those a meaning of their own.
 
 If a file has a mistake, the build stops and names the file and field. It also stops if the content or the resume contains something that looks like a phone number.
@@ -74,6 +87,7 @@ npm run test:content    # rebuilds the site with edited content
 - `lib/content/` reads and checks the files in `content/`. Nothing else reads them.
 - `lib/sim.ts` decides where every event is. It knows nothing about drawing.
 - `lib/scene.ts` draws the simulation in 3D. The button and count work without it.
+- `lib/analytics.ts` decides whether a visit is counted, and is the only file that talks to Google. Links and buttons say what they are with `data-event`.
 - `components/` receives content and displays it.
 
 ## Credits

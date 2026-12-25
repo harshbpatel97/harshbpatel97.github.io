@@ -17,6 +17,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
   const pinned = useRef(false); // True once a visitor picks a stop, until the next press
   const scene = useRef<Scene | null>(null);
   const hero = useRef<HTMLElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const tags = useRef<(HTMLSpanElement | null)[]>([]);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -140,7 +141,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
           <h1>{home.headline}</h1>
           <p>{home.intro}</p>
           <div className="actions">
-            <button className="btn" onClick={press} aria-disabled={full}>
+            <button ref={button} className="btn" data-event="button_press" onClick={press} aria-disabled={full}>
               {full ? home.buttonFull : home.button}
             </button>
             <p className="status" role="status">
@@ -154,7 +155,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
           ref={canvas}
           aria-hidden="true"
           onClick={(e) => {
-            if (scene.current?.hitsButton(e)) press();
+            if (scene.current?.hitsButton(e)) button.current?.click();
           }}
           onPointerMove={(e) => {
             e.currentTarget.style.cursor = scene.current?.hitsButton(e) ? 'pointer' : '';

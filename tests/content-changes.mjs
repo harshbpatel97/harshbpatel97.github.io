@@ -103,6 +103,9 @@ try {
     await edit('home.yaml', (h) => {
       h.sections = ['work', 'contact'];
     });
+    await edit('site.yaml', (s) => {
+      delete s.analytics;
+    });
   });
   assert.equal(noPages.error, undefined);
   assert.deepEqual(noPages.pages, []);
@@ -111,7 +114,8 @@ try {
     /#projects|href="\/(work|projects)\//,
     'nothing links to a hidden page or section',
   );
-  console.log('ok  no detail pages');
+  assert.doesNotMatch(noPages.html, /\/privacy|Google/, 'no trace of visitor counting without its block');
+  console.log('ok  no detail pages, no visitor counting');
 
   const broken = await build('broken', (edit) =>
     edit(`work/${home.work[0]}.yaml`, (w) => {

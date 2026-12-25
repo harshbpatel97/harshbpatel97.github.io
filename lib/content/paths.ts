@@ -21,6 +21,7 @@ export function details(content: Content): Detail[] {
 export const pagePaths = (content: Content): string[][] => [
   [],
   ...details(content).map((d) => [d.kind, d.item.slug]),
+  ...(content.site.analytics ? [['privacy']] : []),
 ];
 
 export type NextLink = { href: string; label: string; name: string };

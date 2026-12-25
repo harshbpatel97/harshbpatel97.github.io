@@ -43,6 +43,22 @@ export const schemas = {
       .string()
       .regex(/^\/files\/[\w.-]+\.pdf$/, 'must look like /files/resume.pdf')
       .optional(),
+    analytics: z
+      .strictObject({
+        id: z.string().regex(/^G-[A-Z0-9]{6,12}$/, 'must look like G-ABC123DEF4'),
+        ask: words('name', 'text', 'accept', 'decline'),
+        privacy: z.strictObject({
+          link: text,
+          title: text,
+          intro: text,
+          points: z.array(z.strictObject({ name: text, text })).min(1),
+          on: text,
+          stop: text,
+          off: text,
+          allow: text,
+        }),
+      })
+      .optional(),
     colors: z.strictObject({ event: color, link: z.strictObject({ light: color, dark: color }) }),
     labels: words(
       'skip',

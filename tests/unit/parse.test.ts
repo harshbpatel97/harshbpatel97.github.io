@@ -113,3 +113,31 @@ test('a site address with a slash at the end is refused', () => {
     expect.objectContaining({ file: 'site.yaml', field: 'url' }),
   ]);
 });
+
+const analytics = `
+analytics:
+  id: G-ABC123DEF4
+  ask: { name: Visits, text: May I?, accept: Accept, decline: Decline }
+  privacy:
+    link: Privacy
+    title: What I count
+    intro: Not much
+    points: [{ name: Pages, text: Which ones }]
+    on: Counted
+    stop: Stop
+    off: Not counted
+    allow: Allow
+labels:`;
+
+test('visitor counting is optional', () => {
+  const result = parseContent(edit('site.yaml', '\nlabels:', analytics));
+  expect(result.ok && result.content.site.analytics?.id).toBe('G-ABC123DEF4');
+  expect(problems(files())).toEqual([]);
+});
+
+test('a malformed Google Analytics ID is named', () => {
+  const all = edit('site.yaml', '\nlabels:', analytics.replace('G-ABC123DEF4', 'UA-12345-1'));
+  expect(problems(all)).toEqual([
+    { file: 'site.yaml', field: 'analytics.id', message: 'must look like G-ABC123DEF4' },
+  ]);
+});

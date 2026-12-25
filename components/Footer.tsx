@@ -8,16 +8,16 @@ export function Footer({ contact, resume, resumeLabel }: Props) {
       <div className="wrap">
         <h2>{contact.heading}</h2>
         <div className="actions">
-          <a className="btn" href={contact.button.href}>
+          <a className="btn" href={contact.button.href} data-event="contact_click">
             {contact.button.label}
           </a>
           {resume && (
-            <a className="link" href={resume}>
+            <a className="link" href={resume} data-event="resume_open" data-item="footer">
               {resumeLabel}
             </a>
           )}
           {contact.links.map((l) => (
-            <a className="link" key={l.href} href={l.href}>
+            <a className="link" key={l.href} href={l.href} data-event="link_open" data-item={l.label}>
               {l.label}
             </a>
           ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Fragment, type ReactNode } from 'react';
+import { CountingControl } from '@/components/Analytics';
 import { DetailPage } from '@/components/DetailPage';
 import { Education, Skills } from '@/components/Facts';
 import { Footer } from '@/components/Footer';
@@ -9,8 +10,8 @@ import { Hero } from '@/components/Hero';
 import { Projects } from '@/components/Projects';
 import { WorkList } from '@/components/WorkList';
 import { details, nextLinks, pagePaths } from '@/lib/content/paths';
-import type { Content, SectionId } from '@/lib/content/types';
-import { getContent } from '@/lib/site';
+import type { Content, SectionId, Site } from '@/lib/content/types';
+import { analyticsTag, getContent } from '@/lib/site';
 
 // One route covers every page. A separate route for detail pages breaks the export when there are none.
 export const dynamicParams = false;
@@ -23,10 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     content = await getContent(),
     { site } = content;
   const detail = details(content).find((d) => d.kind === path[0] && d.item.slug === path[1]);
-  const title = detail ? `${detail.item.name}, Harsh Patel` : site.title;
+  const privacy = path[0] === 'privacy' ? site.analytics?.privacy : undefined;
+  const name = detail?.item.name ?? privacy?.title;
+  const title = name ? `${name}, Harsh Patel` : site.title;
   const description = detail
     ? `${detail.item.page.tagline} ${detail.kind === 'work' ? detail.item.summary : detail.item.text}`
-    : site.description;
+    : (privacy?.intro ?? site.description);
   const url = [site.url, ...path].join('/');
   return {
     metadataBase: new URL(site.url),
@@ -56,7 +59,13 @@ export default async function Page({ params }: Props) {
     <>
       <Header labels={labels} sections={home.sections} resume={resume} />
       <main id="main">
-        {path.length ? <Detail content={content} path={path} /> : <Home content={content} />}
+        {path[0] === 'privacy' ? (
+          <Privacy site={content.site} />
+        ) : path.length ? (
+          <Detail content={content} path={path} />
+        ) : (
+          <Home content={content} />
+        )}
       </main>
       {home.sections.includes('contact') && (
         <Footer contact={contact} resume={resume} resumeLabel={labels.resumeButton} />
@@ -88,6 +97,27 @@ function Home({
       <Hero home={home} work={work} labels={labels} eventColor={colors.event} />
       {home.sections.map((s) => s !== 'contact' && <Fragment key={s}>{sections[s]}</Fragment>)}
     </>
+  );
+}
+
+function Privacy({ site }: { site: Site }) {
+  const tag = analyticsTag(site);
+  if (!site.analytics || !tag) notFound();
+  const { privacy } = site.analytics;
+  return (
+    <div className="privacy wrap">
+      <h1>{privacy.title}</h1>
+      <p className="tagline">{privacy.intro}</p>
+      <CountingControl tag={tag} words={privacy} />
+      <dl>
+        {privacy.points.map((p) => (
+          <div key={p.name}>
+            <dt>{p.name}</dt>
+            <dd>{p.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
