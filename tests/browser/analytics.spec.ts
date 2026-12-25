@@ -11,6 +11,9 @@ const live = new URL(site.url).origin;
 test.skip(!analytics, 'ANALYTICS_ID is not set, so visits are not counted');
 const { ask, privacy } = analytics ?? ({ ask: {}, privacy: {} } as NonNullable<typeof analytics>);
 
+// A page may still be loading pictures when its test ends. Those requests no longer matter.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
 type Sent = { name: string; item?: string; page_location?: string; page_title?: string };
 
 /** Serves the local build at the live address and answers for Google, so nothing real is sent. */
