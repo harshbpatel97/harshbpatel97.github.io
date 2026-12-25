@@ -1,6 +1,6 @@
 # The home page. This file alone decides what appears and in what order.
 headline: You press the button. I build what happens next.
-intro: I'm a senior full-stack engineer at GEICO, previously at Fidelity Investments.
+intro: I'm a Senior Full-Stack Engineer at GEICO, previously at Fidelity Investments.
 button: Press me
 buttonFull: Queue is full
 hint: Press it a few times quickly and watch the queue.
