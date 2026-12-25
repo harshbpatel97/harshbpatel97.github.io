@@ -1,54 +1,70 @@
 import { expect, test } from '@playwright/test';
+import { loadContent } from '../../lib/content/load';
+import { allProjects, details, nextLinks, pagePaths } from '../../lib/content/paths';
+import { STOPS } from '../../lib/content/types';
+
+const content = await loadContent();
+const {
+  site: { labels },
+  home,
+  work,
+  contact,
+} = content;
+const shows = (section: (typeof home.sections)[number]) => home.sections.includes(section);
+const pages = details(content);
+const address = (d: (typeof pages)[number]) => `/${d.kind}/${d.item.slug}`;
 
 test('home sections follow the order in home.yaml', async ({ page }) => {
   await page.goto('/');
+  const headings = {
+    work: labels.workHeading,
+    projects: labels.projectsHeading,
+    skills: labels.skillsHeading,
+    education: labels.educationHeading,
+  };
+  const expected = home.sections.flatMap((s) => (s === 'contact' ? [] : [headings[s]]));
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    "Where I've built it",
-    'Projects',
-    'Skills',
-    'Education',
-    'Now press this one.',
+    ...expected,
+    ...(shows('contact') ? [contact.heading] : []),
   ]);
-  await expect(page.locator('#work h3')).toHaveText(['GEICO', 'Fidelity', 'LendingTree']);
 });
 
 test('each company shows its technologies under the right stop', async ({ page }) => {
+  test.skip(!shows('work'));
   await page.goto('/');
-  const at = (company: string, stop: string) =>
-    page
-      .getByRole('list', { name: `What I used at ${company}, by part of the system` })
-      .locator('> li')
-      .filter({ has: page.getByText(stop, { exact: true }) })
-      .locator('li');
-  await expect(at('GEICO', 'Screen')).toHaveText(['React', 'TypeScript', 'AngularJS', 'Node.js', 'Flutter']);
-  await expect(at('GEICO', 'Database')).toHaveText(['PostgreSQL', 'Redis']);
-  await expect(at('Fidelity', 'Queue')).toHaveText(['SQS', 'SNS', 'EventBridge']);
-  await expect(at('LendingTree', 'Database')).toHaveText(['MySQL']);
+  await expect(page.locator('#work h3')).toHaveText(work.map((w) => w.name));
+  for (const w of work) {
+    const route = page.getByRole('list', { name: labels.stackAt.replace('{name}', w.name), exact: true });
+    for (const [i, id] of STOPS.entries()) {
+      await expect(route.locator('> li').nth(i).locator('li')).toHaveText(w.stack[id].map((t) => t.name));
+    }
+  }
 });
 
-test('only companies with a page link to one', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('link', { name: /Read about my work at/ })).toHaveText([
-    'Read about my work at GEICO',
-    'Read about my work at Fidelity',
-  ]);
+test('every detail page opens at its title, from the home page and from the page before it', async ({
+  page,
+}) => {
+  test.skip(!pages.length);
+  for (const d of pages) {
+    await page.goto('/');
+    const link = page.locator(`a[href="${address(d)}"]`).first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toHaveText(d.item.name);
+    await expect(title).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    const next = page.getByRole('navigation', { name: labels.morePages }).getByRole('link');
+    const expected = nextLinks(content, d);
+    await expect(next).toHaveText(expected.map((n) => n.label + n.name));
+    if (!expected[0] || expected[0].href.includes('#')) continue;
+    await next.first().click();
+    await expect(title).toHaveText(expected[0].name);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
 });
 
-test('detail pages lead to each other', async ({ page }) => {
-  await page.goto('/work/geico');
-  const next = page.getByRole('navigation', { name: 'More pages' }).getByRole('link');
-  await expect(next).toHaveText(['NextFidelity']);
-  await next.click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fidelity');
-  await expect(next).toHaveText(['PreviousGEICO', 'ProjectHangryBirds']);
-  await next.last().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('HangryBirds');
-  await expect(next).toHaveText(['More projectsHolly Valley and SpaceSlime']);
-  await next.click();
-  await expect(page.locator('#projects')).toBeInViewport();
-});
-
-for (const path of ['/', '/work/geico', '/work/fidelity', '/projects/hangrybirds', '/nope']) {
+for (const path of [...pagePaths(content).map((p) => `/${p.join('/')}`), '/nope']) {
   test(`every internal link on ${path} leads somewhere`, async ({ page, request }) => {
     await page.goto(path);
     const links = await page
@@ -66,38 +82,46 @@ for (const path of ['/', '/work/geico', '/work/fidelity', '/projects/hangrybirds
   });
 }
 
-test('a video contacts YouTube only after a click', async ({ page }) => {
+test('a video contacts YouTube only after a click, then takes the focus', async ({ page }) => {
+  const project = allProjects(content).find((p) => p.video);
+  test.skip(!shows('projects') || !project);
   const calls: string[] = [];
   await page.route(/youtube|ytimg/, (route) => {
     calls.push(route.request().url());
     return route.abort();
   });
   await page.goto('/', { waitUntil: 'networkidle' });
-  const video = page.getByRole('button', { name: 'Watch the demo, 5 min: HangryBirds' });
+  const video = page.getByRole('button', { name: `${project!.video!.label}: ${project!.name}`, exact: true });
   await video.scrollIntoViewIfNeeded();
   expect(calls).toEqual([]);
   await video.click();
-  await expect(page.locator('iframe')).toHaveAttribute(
+  const player = page.locator('iframe');
+  await expect(player).toHaveAttribute(
     'src',
-    /^https:\/\/www\.youtube-nocookie\.com\/embed\/TgPGg7zzo0U\?/,
+    new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${project!.video!.youtubeId}\\?`),
   );
-  await expect(page.locator('iframe')).toHaveAttribute('title', 'HangryBirds demo video');
+  await expect(player).toHaveAttribute('title', project!.video!.title);
+  await expect(player).toBeFocused();
 });
 
 test('stops light up as the page scrolls', async ({ page }) => {
-  await page.goto('/work/geico');
-  await expect(page.locator('.stop.on').nth(4)).toHaveCount(0);
+  const long = pages.find((d) => d.item.page.sections.length > 3);
+  test.skip(!long);
+  const count = long!.item.page.sections.length;
+  await page.goto(address(long!));
+  await expect(page.locator('.stop')).toHaveCount(count);
+  await expect.poll(() => page.locator('.stop.on').count()).toBeLessThan(count);
   await page.keyboard.press('End');
-  await expect(page.locator('.stop.on')).toHaveCount(5);
+  await expect(page.locator('.stop.on')).toHaveCount(count);
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('all text is there and every stop is lit', async ({ page }) => {
-    await page.goto('/work/geico');
-    await expect(page.locator('.stop.on')).toHaveCount(5);
-    await expect(page.getByText('I am the technical lead')).toBeVisible();
     await page.goto('/');
-    await expect(page.getByText('Architected Spring Boot microservices')).toBeVisible();
+    if (shows('work')) await expect(page.getByText(work[0]!.summary)).toBeVisible();
+    test.skip(!pages.length);
+    await page.goto(address(pages[0]!));
+    await expect(page.locator('.stop.on')).toHaveCount(pages[0]!.item.page.sections.length);
   });
 });

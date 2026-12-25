@@ -186,7 +186,7 @@ button {
   translate: 0 0.35rem;
   box-shadow: 0 0.1rem 0 color-mix(in srgb, var(--event) 70%, #000);
 }
-.btn:disabled {
+.btn[aria-disabled='true'] {
   background: var(--rule);
   color: var(--ink);
   box-shadow: none;
@@ -767,6 +767,7 @@ h2 {
   }
   .tools .menu {
     display: block;
+    order: 1;
   }
   .nav {
     display: none;

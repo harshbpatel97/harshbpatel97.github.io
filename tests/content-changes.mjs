@@ -1,96 +1,127 @@
 // Proves that content can change without touching code. Each case builds the site from an edited copy of content/.
+// Nothing here depends on what the site says today.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import { parse, stringify } from 'yaml';
+import { pdf } from './pdf.mjs';
 
-const run = promisify(execFile),
-  root = '.content-builds';
-const touched = await readFile('tsconfig.json', 'utf8');
+const run = promisify(execFile);
+const root = '.content-builds';
+const resume = `test-resume-${process.pid}.pdf`;
+const tsconfig = await readFile('tsconfig.json', 'utf8'); // Next.js edits this during a build
 
 async function build(name, change) {
-  const content = `${root}/${name}-content`,
-    out = `${root}/${name}`;
+  const content = `${root}/${name}-content`;
+  const out = `${root}/${name}`;
   await cp('content', content, { recursive: true });
-  const edit = async (file, from, to) => {
-    const text = await readFile(`${content}/${file}`, 'utf8');
-    assert.ok(
-      from instanceof RegExp ? from.test(text) : text.includes(from),
-      `${file} should contain ${from}`,
-    );
-    await writeFile(`${content}/${file}`, text.replace(from, to));
+  const edit = async (file, update) => {
+    const data = parse(await readFile(`${content}/${file}`, 'utf8'));
+    update(data);
+    await writeFile(`${content}/${file}`, stringify(data));
   };
-  await change(edit, (file, text) => writeFile(`${content}/${file}`, text));
+  await change(edit, (file, data) => writeFile(`${content}/${file}`, stringify(data)));
   const env = { ...process.env, CONTENT_DIR: content, NEXT_DIST_DIR: out, NEXT_TELEMETRY_DISABLED: '1' };
   try {
     await run('npx', ['next', 'build'], { env, maxBuffer: 1e8 });
   } catch (error) {
     return { error: error.stdout + error.stderr };
   }
-  // Drop scripts, which repeat the page's data.
-  const html = (await readFile(`${out}/index.html`, 'utf8')).replace(/<script[^]*?<\/script>/g, '');
+  const files = await readdir(out, { recursive: true });
   return {
-    html,
-    pages: (await readdir(out, { recursive: true })).filter((f) => /^(work|projects)[\\/].*\.html$/.test(f)),
+    // Drop scripts, which repeat the page's data.
+    html: (await readFile(`${out}/index.html`, 'utf8')).replace(/<script[^]*?<\/script>/g, ''),
+    pages: files.filter((f) => /^(work|projects)[\\/].*\.html$/.test(f)),
   };
 }
 
+const home = parse(await readFile('content/home.yaml', 'utf8'));
+const image = parse(await readFile(`content/projects/${home.projects.featured}.yaml`, 'utf8')).image;
+const page = { tagline: 'T', facts: [], sections: [{ heading: 'H', text: 'Words' }] };
+const company = (name, more) => ({ name, logo: image, role: 'Engineer', dates: 2018, summary: 'S', ...more });
+
 try {
   await rm(root, { recursive: true, force: true });
+  await mkdir('public/files', { recursive: true });
+  await writeFile(`public/files/${resume}`, pdf('Senior engineer, 2020 to 2024'));
 
   const edited = await build('edited', async (edit, write) => {
-    await edit('home.yaml', 'You press the button. I build what happens next.', 'A new headline');
-    await edit('home.yaml', 'skills, ', '');
-    await edit('home.yaml', '[geico, fidelity, lendingtree]', '[fidelity, geico, bare]');
-    await edit('home.yaml', '[holly-valley, spaceslime]', '[brand-new]');
-    await edit('technologies.yaml', /$/, 'rust: { name: Rust, icon: rest }\n');
-    await edit('work/geico.yaml', 'tools: [', 'tools: [rust, ');
-    await write(
-      'projects/brand-new.yaml',
-      'name: Brand New\ntext: Just added.\nimage: /images/spaceslime.jpg\n',
-    );
-    await write(
-      'work/bare.yaml',
-      'name: Bare\nlogo: /images/logo-geico.png\nrole: Engineer\ndates: 2018\nsummary: Nothing listed.\n',
-    );
+    await edit('home.yaml', (h) => {
+      h.headline = 'A new headline';
+      h.sections = ['projects', 'work', 'contact'];
+      h.work = ['second', 'first', 'bare'];
+      h.projects = { featured: 'brand-new', others: [] };
+    });
+    await edit('site.yaml', (s) => {
+      s.resume = `/files/${resume}`;
+    });
+    await edit('technologies.yaml', (t) => {
+      t.brandnewtech = { name: 'Brand New Tech', icon: 'rest' };
+    });
+    await edit('skills.yaml', (s) => s.push({ name: 'Hidden group', tech: [] }));
+    await write('work/first.yaml', company('First', { tools: ['brandnewtech'] }));
+    await write('work/second.yaml', company('Second', { page }));
+    await write('work/bare.yaml', company('Bare'));
+    await write('projects/brand-new.yaml', { name: 'Brand New', text: 'Just added.', image });
   });
   assert.equal(edited.error, undefined);
-  assert.match(edited.html, /<h1[^>]*>A new headline<\/h1>/);
-  assert.doesNotMatch(edited.html, /Testing and monitoring/, 'skills are hidden');
-  assert.ok(
-    edited.html.indexOf('at Fidelity</a>') < edited.html.indexOf('at GEICO</a>'),
-    'companies follow the new order',
-  );
+  const { html } = edited;
   const card = (name) =>
-    edited.html.match(new RegExp(`<article[^>]*>(?:(?!</article>)[^])*<h3>${name}</h3>[^]*?</article>`))[0];
-  assert.match(card('Brand New'), /Just added\./);
-  assert.doesNotMatch(card('Brand New'), /<button|<ul|<a /, 'no video, technologies or links to show');
-  assert.doesNotMatch(card('Bare'), /<ol|<ul|Built and shipped with/, 'no empty rows');
+    html
+      .split('<article')
+      .find((part) => part.includes(`<h3>${name}</h3>`))
+      .split('</article>')[0];
+  assert.match(html, /<h1[^>]*>A new headline<\/h1>/);
+  assert.ok(html.indexOf('id="projects"') < html.indexOf('id="work"'), 'sections follow the new order');
+  assert.ok(html.indexOf('<h3>Second') < html.indexOf('<h3>First'), 'companies follow the new order');
+  assert.doesNotMatch(html, /Hidden group/, 'a section that is not listed is hidden');
+  assert.equal(
+    html.split(`href="/files/${resume}"`).length - 1,
+    2,
+    'the resume is linked at the top and bottom',
+  );
   assert.match(
-    card('GEICO'),
-    /<img[^>]*src="\/icons\/rest\.svg"[^>]*>Rust</,
+    card('First'),
+    /src="\/icons\/rest\.svg"[^>]*>Brand New Tech</,
     'a new technology shows with its icon',
   );
-  console.log('ok  text, order, new technology, hidden sections, new and nearly empty entries');
+  assert.match(card('Brand New'), /Just added\./);
+  assert.doesNotMatch(card('Brand New'), /<button|<ul|<a /, 'no video, technologies or links to show');
+  assert.doesNotMatch(card('Bare'), /<ol|<ul|class="ship"/, 'no empty rows');
+  assert.deepEqual(
+    edited.pages.map((p) => p.replaceAll('\\', '/')),
+    ['work/second.html'],
+  );
+  console.log('ok  text, order, hidden sections, a resume, and new technologies, companies and projects');
 
   const noPages = await build('no-pages', async (edit) => {
-    for (const file of ['work/geico.yaml', 'work/fidelity.yaml', 'projects/hangrybirds.yaml'])
-      await edit(file, /\npage:[^]*/, '\n');
-    await edit('home.yaml', 'projects, skills', 'skills');
+    for (const slug of home.work)
+      await edit(`work/${slug}.yaml`, (w) => {
+        delete w.page;
+      });
+    await edit('home.yaml', (h) => {
+      h.sections = ['work', 'contact'];
+    });
   });
   assert.equal(noPages.error, undefined);
   assert.deepEqual(noPages.pages, []);
   assert.doesNotMatch(
     noPages.html,
-    /Read about my work|#projects|href="\/(work|projects)\//,
+    /#projects|href="\/(work|projects)\//,
     'nothing links to a hidden page or section',
   );
   console.log('ok  no detail pages');
 
-  const broken = await build('broken', (edit) => edit('work/geico.yaml', 'summary:', 'sumary:'));
-  assert.match(broken.error ?? '', /work\/geico\.yaml: sumary: is not a known field/);
+  const broken = await build('broken', (edit) =>
+    edit(`work/${home.work[0]}.yaml`, (w) => {
+      w.sumary = w.summary;
+    }),
+  );
+  assert.ok(broken.error?.includes(`work/${home.work[0]}.yaml: sumary: is not a known field`));
   console.log('ok  a misspelled field stops the build and is named');
 } finally {
-  await writeFile('tsconfig.json', touched);
+  await writeFile('tsconfig.json', tsconfig);
   await rm(root, { recursive: true, force: true });
+  await rm(`public/files/${resume}`, { force: true });
 }

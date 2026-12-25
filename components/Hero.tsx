@@ -137,7 +137,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
           <h1>{home.headline}</h1>
           <p>{home.intro}</p>
           <div className="actions">
-            <button className="btn" onClick={press} disabled={full}>
+            <button className="btn" onClick={press} aria-disabled={full}>
               {full ? home.buttonFull : home.button}
             </button>
             <p className="status" role="status">

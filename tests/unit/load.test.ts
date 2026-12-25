@@ -1,70 +1,42 @@
-import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { loadContent } from '@/lib/content/load';
+import { pdf } from '../pdf.mjs';
+import { edit, files } from './fixture';
 
 let root: string;
+const put = async (path: string, text = '') => {
+  await mkdir(dirname(join(root, path)), { recursive: true });
+  await writeFile(join(root, path), text);
+};
+const load = async (content = files()) => {
+  for (const [file, text] of Object.entries(content)) await put(`content/${file}`, text);
+  return loadContent(join(root, 'content'), join(root, 'public'));
+};
+const withResume = () => edit('site.yaml', 'colors:', 'resume: /files/resume.pdf\ncolors:');
+
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'portfolio-'));
-  await cp('content', join(root, 'content'), { recursive: true });
-  await cp('public', join(root, 'public'), { recursive: true });
+  for (const f of ['icons/java.svg', 'icons/rest.svg', 'icons/sql.svg']) await put(`public/${f}`);
+  for (const f of ['acme.png', 'zeta.png', 'bird.jpg', 'store.jpg']) await put(`public/images/${f}`);
 });
 afterEach(() => rm(root, { recursive: true }));
 
-const load = () => loadContent(join(root, 'content'), join(root, 'public'));
-const change = async (file: string, from: string, to: string) => {
-  const path = join(root, 'content', file),
-    text = await readFile(path, 'utf8');
-  expect(text).toContain(from);
-  await writeFile(path, text.replace(from, to));
-};
-// The smallest PDF that shows one line of text.
-const pdf = (line: string) => {
-  const stream = `BT /F1 12 Tf 20 100 Td (${line}) Tj ET`;
-  const objects = [
-    '<</Type/Catalog/Pages 2 0 R>>',
-    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
-    `<</Length ${stream.length}>>stream\n${stream}\nendstream`,
-    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
-  ];
-  let out = '%PDF-1.4\n';
-  const offsets = objects.map((o, i) => {
-    const at = out.length;
-    out += `${i + 1} 0 obj${o}endobj\n`;
-    return at;
-  });
-  const start = out.length;
-  out += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
-  return `${out}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`;
-};
-const addResume = async (line: string) => {
-  await mkdir(join(root, 'public/files'), { recursive: true });
-  await writeFile(join(root, 'public/files/resume.pdf'), pdf(line));
-  await change('site.yaml', 'colors:', 'resume: /files/resume.pdf\ncolors:');
-};
+test('the content of this site is valid', async () => {
+  await expect(loadContent('content', 'public')).resolves.toBeDefined();
+});
 
-test('the real content loads in the approved order', async () => {
+test('files are read from the folders', async () => {
   const { work, projects } = await load();
-  expect(work.map((w) => w.slug)).toEqual(['geico', 'fidelity', 'lendingtree']);
-  expect(projects.featured.slug).toBe('hangrybirds');
-  expect(projects.others.map((p) => p.slug)).toEqual(['holly-valley', 'spaceslime']);
-});
-
-test('databases are in order', async () => {
-  const [geico, , lendingtree] = (await load()).work;
-  expect(geico!.stack.database.map((t) => t.name)).toEqual(['PostgreSQL', 'Redis']);
-  expect(lendingtree!.stack.database.map((t) => t.name)).toEqual(['MySQL']);
-});
-
-test('the featured project has the expected links', async () => {
-  expect(JSON.stringify((await load()).projects.featured)).not.toContain('github.com');
+  expect(work.map((w) => w.name)).toEqual(['Zeta', 'Acme']);
+  expect(projects.featured.name).toBe('Bird');
 });
 
 test('a missing picture is named', async () => {
-  await rm(join(root, 'public/images/logo-geico.png'));
-  await expect(load()).rejects.toThrow('work/geico.yaml: logo: public/images/logo-geico.png does not exist');
+  await rm(join(root, 'public/images/acme.png'));
+  await expect(load()).rejects.toThrow('work/acme.yaml: logo: public/images/acme.png does not exist');
 });
 
 test('a missing icon is named', async () => {
@@ -73,24 +45,25 @@ test('a missing icon is named', async () => {
 });
 
 test('every problem is in one message', async () => {
-  await change('work/geico.yaml', 'role:', 'rolle:');
-  await change('projects/spaceslime.yaml', 'name:', 'nmae:');
-  await expect(load()).rejects.toThrow(/work\/geico\.yaml: rolle:[^]*projects\/spaceslime\.yaml: nmae:/);
+  const content = edit('work/acme.yaml', 'role:', 'rolle:');
+  content['projects/store.yaml'] = content['projects/store.yaml']!.replace('text:', 'txet:');
+  await expect(load(content)).rejects.toThrow(/work\/acme\.yaml: rolle:[^]*projects\/store\.yaml: txet:/);
 });
 
 test('a missing resume is named', async () => {
-  await change('site.yaml', 'colors:', 'resume: /files/resume.pdf\ncolors:');
-  await expect(load()).rejects.toThrow('site.yaml: resume: public/files/resume.pdf does not exist');
+  await expect(load(withResume())).rejects.toThrow(
+    'site.yaml: resume: public/files/resume.pdf does not exist',
+  );
 });
 
 test('a resume with a phone number is refused', async () => {
-  await addResume('Call 555-010-0199');
-  await expect(load()).rejects.toThrow(
+  await put('public/files/resume.pdf', pdf('Call 555-010-0199'));
+  await expect(load(withResume())).rejects.toThrow(
     'site.yaml: resume: the PDF contains something that looks like a phone number',
   );
 });
 
 test('a resume without one is accepted', async () => {
-  await addResume('Senior engineer, 2020 to 2024');
-  expect((await load()).site.resume).toBe('/files/resume.pdf');
+  await put('public/files/resume.pdf', pdf('Senior engineer, 2020 to 2024'));
+  expect((await load(withResume())).site.resume).toBe('/files/resume.pdf');
 });

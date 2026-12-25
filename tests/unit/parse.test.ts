@@ -103,7 +103,13 @@ test('a phone number anywhere is refused', () => {
   ]);
 });
 
-test('a plain number is fine where text is expected', () => {
-  const result = parseContent(edit('work/acme.yaml', '2020 to 2024', '2018'));
-  expect(result.ok && result.content.work[1]!.dates).toBe('2018');
+test.each(['2018', '4.0', '3.10', 'yes'])('the unquoted value %s stays exactly as written', (value) => {
+  const result = parseContent(edit('work/acme.yaml', '2020 to 2024', value));
+  expect(result.ok && result.content.work[1]!.dates).toBe(value);
+});
+
+test('a site address with a slash at the end is refused', () => {
+  expect(problems(edit('site.yaml', 'https://example.com', 'https://example.com/'))).toEqual([
+    expect.objectContaining({ file: 'site.yaml', field: 'url' }),
+  ]);
 });

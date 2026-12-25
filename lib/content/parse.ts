@@ -21,7 +21,8 @@ export function parseContent(files: Record<string, string>): Result {
     if (findPhone(raw)) report(file, '', 'contains something that looks like a phone number');
     let data: unknown;
     try {
-      data = parse(raw);
+      // Reads every value as text, so 4.0 stays "4.0" instead of becoming the number 4.
+      data = parse(raw, { schema: 'failsafe' });
     } catch (error) {
       return void report(file, '', `is not valid YAML: ${(error as Error).message.split('\n')[0]}`);
     }

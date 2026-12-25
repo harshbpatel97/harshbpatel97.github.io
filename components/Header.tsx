@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Labels, SectionId } from '@/lib/content/types';
 import { getTheme, onTheme, toggleTheme } from '@/lib/theme';
 
@@ -8,10 +8,14 @@ type Props = { labels: Labels; sections: SectionId[]; resume?: string };
 
 export function Header({ labels, sections, resume }: Props) {
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
   const theme = useSyncExternalStore(onTheme, getTheme, () => 'dark');
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      if (nav.current?.contains(document.activeElement)) menu.current?.focus();
+      setOpen(false);
     };
     addEventListener('keydown', close);
     return () => removeEventListener('keydown', close);
@@ -29,7 +33,17 @@ export function Header({ labels, sections, resume }: Props) {
           Harsh Patel
         </Link>
         <div className="tools">
-          <nav className="nav" id="nav" aria-label={labels.nav} onClick={() => setOpen(false)}>
+          {/* First in the page, so Tab goes from this button to its links. The styles show it last. */}
+          <button
+            ref={menu}
+            className="menu"
+            aria-expanded={open}
+            aria-controls="nav"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? labels.close : labels.menu}
+          </button>
+          <nav ref={nav} className="nav" id="nav" aria-label={labels.nav} onClick={() => setOpen(false)}>
             {sections.map(
               (s) =>
                 names[s] && (
@@ -42,9 +56,6 @@ export function Header({ labels, sections, resume }: Props) {
           </nav>
           <button onClick={toggleTheme} aria-label={theme === 'light' ? labels.darkName : labels.lightName}>
             {theme === 'light' ? labels.dark : labels.light}
-          </button>
-          <button className="menu" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
-            {open ? labels.close : labels.menu}
           </button>
         </div>
       </div>

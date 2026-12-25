@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-// YAML reads `dates: 2018` as a number, so numbers count as text.
-const text = z.preprocess(
-  (value) => (typeof value === 'number' ? String(value) : value),
-  z.string().trim().min(1, 'is empty'),
-);
+const text = z.string().trim().min(1, 'is empty');
 const link = z.strictObject({
   label: text,
   href: z.url({ protocol: /^https$/, error: 'must be a full https:// address' }),
@@ -40,7 +36,9 @@ export const schemas = {
   site: z.strictObject({
     title: text,
     description: text,
-    url: z.url({ protocol: /^https$/, error: 'must be a full https:// address' }),
+    url: z
+      .url({ protocol: /^https$/, error: 'must be a full https:// address' })
+      .refine((url) => !url.endsWith('/'), 'must not end with /'),
     resume: z
       .string()
       .regex(/^\/files\/[\w.-]+\.pdf$/, 'must look like /files/resume.pdf')

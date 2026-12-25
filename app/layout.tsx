@@ -12,7 +12,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     '--link-dark': colors.link.dark,
   } as CSSProperties;
   return (
-    <html lang="en" data-theme="dark" style={palette} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" style={palette} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

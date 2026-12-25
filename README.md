@@ -54,6 +54,8 @@ links:
 
 **Add or replace the resume.** Save the PDF as `public/files/resume.pdf`. The first time, also remove the `#` before `resume:` in `site.yaml`.
 
+Put quotes around text that contains `: ` or ` #`. YAML gives those a meaning of their own.
+
 If a file has a mistake, the build stops and names the file and field. It also stops if the content or the resume contains something that looks like a phone number.
 
 ## Check it
@@ -63,7 +65,7 @@ npm run lint
 npm run types
 npm test                # content checks and the event simulation
 npm run build
-npm run test:browser    # the built site, in Chrome, at desktop and phone sizes
+npm run test:browser    # after a build: the site, in Chrome, at desktop and phone sizes
 npm run test:content    # rebuilds the site with edited content
 ```
 

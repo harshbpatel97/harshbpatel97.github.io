@@ -1,9 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { loadContent } from '../../lib/content/load';
+import { pagePaths } from '../../lib/content/paths';
 import { findPhone } from '../../lib/content/private';
 
-const pages = ['/', '/work/geico', '/work/fidelity', '/projects/hangrybirds'];
-const site = 'https://harshbpatel97.github.io';
+const content = await loadContent();
+const pages = pagePaths(content).map((p) => `/${p.join('/')}`);
+const site = content.site.url;
 
 for (const path of [...pages, '/nope']) {
   for (const theme of ['dark', 'light']) {

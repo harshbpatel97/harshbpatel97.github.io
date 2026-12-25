@@ -1,24 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
+import { loadContent } from '../../lib/content/load';
+import { STOPS } from '../../lib/content/types';
+
+const {
+  site: { labels },
+  home,
+  work,
+} = await loadContent();
+const names = STOPS.map((id) => home.stops[id].name);
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
-const press = (page: Page) => page.getByRole('button', { name: 'Press me' });
+const press = (page: Page) => page.getByRole('button', { name: home.button });
 const twoHandled = async (page: Page) => {
   await press(page).click();
   await press(page).click();
-  await expect(page.getByText('2 handled', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(`2 ${labels.handled}`, { exact: true })).toBeVisible({ timeout: 20_000 });
 };
 
 test('two presses are both handled', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Press it a few times quickly and watch the queue.')).toBeVisible();
+  await expect(page.getByText(home.hint)).toBeVisible();
   await expect(page.locator('.stage.ready')).toBeAttached();
   await twoHandled(page);
 });
 
-test('six quick presses fill the queue', async ({ page }) => {
+test('six quick presses fill the queue, and the button keeps the focus', async ({ page }) => {
   await page.goto('/');
-  for (let i = 0; i < 6; i++) await press(page).click();
-  await expect(page.getByRole('button', { name: 'Queue is full' })).toBeDisabled();
+  await press(page).focus();
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Enter');
+  const full = page.getByRole('button', { name: home.buttonFull });
+  await expect(full).toBeDisabled();
+  await expect(full).toBeFocused();
 });
 
 test('presses still work when the drawing cannot load', async ({ page }) => {
@@ -48,13 +60,15 @@ test('events are handled with reduced motion', async ({ page }) => {
 test('arrow keys move between the stops and wrap around', async ({ page }) => {
   await page.goto('/');
   const tab = (name: string) => page.getByRole('tab', { name, exact: true });
-  await tab('Monitoring').click();
-  await expect(page.getByRole('tabpanel')).toContainText('Grafana');
+  await tab(names.at(-1)!).click();
+  await expect(page.getByRole('tabpanel')).toContainText(
+    work.find((w) => w.stack.monitoring.length)?.stack.monitoring[0]!.name ?? home.stops.monitoring.line,
+  );
   await page.keyboard.press('ArrowRight');
-  await expect(tab('Screen')).toBeFocused();
-  await expect(tab('Screen')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab(names[0]!)).toBeFocused();
+  await expect(tab(names[0]!)).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('ArrowLeft');
-  await expect(tab('Monitoring')).toBeFocused();
+  await expect(tab(names.at(-1)!)).toBeFocused();
 });
 
 test('the strip keeps one height, so the page never jumps', async ({ page }) => {
@@ -69,6 +83,6 @@ test('the strip keeps one height, so the page never jumps', async ({ page }) => 
 
 test('the example is labelled, and the drawing is hidden from screen readers', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('This is an example system, not one from GEICO or Fidelity.')).toBeVisible();
+  await expect(page.getByText(home.note)).toBeVisible();
   await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
 });
