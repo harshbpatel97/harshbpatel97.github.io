@@ -42,6 +42,7 @@ export function Hero({ home, work, labels, eventColor }: Props) {
   useEffect(() => {
     let frame = 0,
       last = 0,
+      drawn = 0,
       visible = true;
     const tick = (now: number) => {
       const elapsed = Math.min((now - last) / 1000, 0.5);
@@ -56,8 +57,9 @@ export function Hero({ home, work, labels, eventColor }: Props) {
         setFull(sim.events.length >= MAX);
         if (first && !pinned.current)
           setShown(first.phase === 'move' && first.t > 0.45 ? first.at + 1 : first.at);
-        if (scene.current) {
-          scene.current.draw(sim, Math.min(elapsed, 0.05), now / 1000);
+        if (scene.current?.ready(now)) {
+          scene.current.draw(sim, Math.min((now - drawn) / 1000, 0.05), now / 1000);
+          drawn = now;
           tags.current.forEach((tag, i) => {
             const [x, y] = scene.current!.place(i);
             if (tag) tag.style.transform = `translate(${x}px,${y}px) translate(-50%,0)`;

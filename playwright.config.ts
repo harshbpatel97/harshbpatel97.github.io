@@ -4,9 +4,11 @@ const channel = process.env.CI ? undefined : 'chrome';
 export default defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
-  timeout: 25_000,
+  // GitHub's machines have no graphics card, so starting the 3D drawing alone can take seconds.
+  timeout: process.env.CI ? 60_000 : 25_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   forbidOnly: !!process.env.CI,
-  workers: 4,
+  workers: process.env.CI ? 2 : 4,
   reporter: 'line',
   use: { baseURL: 'http://localhost:4180', channel },
   webServer: { command: 'npm run serve', port: 4180, reuseExistingServer: false },

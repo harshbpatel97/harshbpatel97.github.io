@@ -96,3 +96,28 @@ test('events keep their pace on a slow computer', async ({ page }) => {
   await page.goto('/');
   await twoHandled(page);
 });
+
+test('slow graphics leave most of the time to the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { clear } = WebGL2RenderingContext.prototype;
+    Object.assign(window, { drawing: 0 });
+    WebGL2RenderingContext.prototype.clear = function (mask) {
+      const start = performance.now();
+      while (performance.now() - start < 150);
+      (window as unknown as { drawing: number }).drawing += 150;
+      clear.call(this, mask);
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('.stage.ready')).toBeAttached();
+  await page.waitForTimeout(3000);
+  const share = await page.evaluate(async () => {
+    const w = window as unknown as { drawing: number };
+    const before = w.drawing,
+      start = performance.now();
+    await new Promise((done) => setTimeout(done, 3000));
+    return (w.drawing - before) / (performance.now() - start);
+  });
+  expect(share).toBeGreaterThan(0);
+  expect(share).toBeLessThan(0.5);
+});

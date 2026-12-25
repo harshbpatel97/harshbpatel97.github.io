@@ -31,6 +31,8 @@ const COLORS = {
   },
 };
 
+const SLOW = 60; // Milliseconds. A drawing that takes longer than this holds up the page.
+
 /** Draws the example system. Throws when the browser cannot draw 3D. */
 export function createScene(
   canvas: HTMLCanvasElement,
@@ -219,6 +221,31 @@ export function createScene(
     camera.position.set(12 + tilt.x * 1.6, 11.5 + tilt.y, 12 - tilt.x * 1.6);
     camera.lookAt(0, 0.35, 0);
   };
+  // Without a graphics card, each drawing can take longer than a frame. Then the scene drops its
+  // shadows and rests between drawings, so the page still answers clicks.
+  let drawnAt = 0,
+    seenAt = 0,
+    slowest = 0,
+    cost = 0,
+    recent = [0, 0, 0];
+  const simplify = () => {
+    sun.castShadow = false;
+    renderer.setPixelRatio(1);
+    resize();
+  };
+  /** Call once a frame. Says whether to draw now. */
+  const ready = (now: number) => {
+    if (drawnAt) slowest = Math.max(slowest, now - seenAt);
+    seenAt = now;
+    if (cost > SLOW && now - drawnAt < cost * 4) return false;
+    // Only three slow drawings in a row count. One alone may be the first drawing or a hidden tab.
+    recent = [...recent.slice(1), slowest];
+    cost = Math.min(...recent, 1000);
+    if (cost > SLOW && sun.castShadow) simplify();
+    drawnAt = now;
+    slowest = 0;
+    return true;
+  };
   const v = new THREE.Vector3();
   const place = (i: number): [number, number] => {
     v.copy(pos(i))
@@ -315,6 +342,7 @@ export function createScene(
   setTheme('dark');
   resize();
   return {
+    ready,
     draw,
     resize,
     setTheme,
