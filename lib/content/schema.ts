@@ -39,10 +39,6 @@ export const schemas = {
     url: z
       .url({ protocol: /^https$/, error: 'must be a full https:// address' })
       .refine((url) => !url.endsWith('/'), 'must not end with /'),
-    resume: z
-      .string()
-      .regex(/^\/files\/[\w.-]+\.pdf$/, 'must look like /files/resume.pdf')
-      .optional(),
     analytics: z
       .strictObject({
         ask: words('name', 'text', 'accept', 'decline'),

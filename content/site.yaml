@@ -3,10 +3,6 @@ title: Harsh Patel, Senior Full-Stack Engineer
 description: Senior Full-Stack Engineer at GEICO, previously at Fidelity Investments. Event-driven systems, APIs and the screens in front of them.
 url: https://harshbpatel97.github.io
 
-# This PDF is a placeholder. Replace public/files/resume.pdf with the real one, keeping the name.
-# To hide the resume links, put a # before the next line.
-resume: /files/resume.pdf
-
 # The words for counting visits. Counting is on only when ANALYTICS_ID is set (see the README).
 # `ask` is the bar that only visitors in Europe see.
 analytics:
@@ -32,6 +28,8 @@ analytics:
         text: If your browser's time zone is in Europe, nothing is sent to Google until you accept.
       - name: Videos
         text: Videos come from YouTube, which is contacted only when you press play.
+      - name: Resume
+        text: My resume opens on Google Drive, which is contacted only when you click the link.
     on: Your visits are being counted.
     stop: Stop counting me
     off: Your visits are not being counted.
@@ -54,7 +52,7 @@ labels:
   lightName: Light mode
   darkName: Dark mode
   resume: Resume
-  resumeButton: Download resume
+  resumeButton: View resume
   navWork: Work
   navProjects: Projects
   navContact: Contact

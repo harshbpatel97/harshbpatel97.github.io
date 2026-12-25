@@ -52,7 +52,16 @@ links:
 
 **Give something its own page.** Add a `page` block. `content/work/geico.yaml` has a full example.
 
-**Add or replace the resume.** Save the PDF as `public/files/resume.pdf`, replacing the one there. The current file is a placeholder. To hide the resume links, put a `#` before `resume:` in `site.yaml`.
+**Add or replace the resume.** The resume is a PDF in Google Drive. The site only links to it.
+
+1. Upload the PDF to Drive.
+2. Choose Share, then "Anyone with the link", then Viewer, and copy the link.
+3. Set the repository variable `RESUME_URL` to that link, under Settings, Secrets and variables, Actions, Variables. It looks like `https://drive.google.com/file/d/ABC123/view?usp=sharing`.
+4. Open Actions, choose Site, and press Run workflow.
+
+To update it later, right-click the file in Drive, open "Manage versions", and upload a new version. The link stays the same, so there is nothing to publish. A separate upload gets a different link, so repeat steps 2 to 4. To hide the resume links, delete the variable and run the workflow again.
+
+The build does not open the link. After a change, check it in a private window. If the file is deleted or no longer shared, the links break without a warning.
 
 **Count visits.** Set the repository variable `ANALYTICS_ID` to the Google Analytics ID (`G-...`), under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. Without the variable there is no counting, visitor bar or privacy page. The words for them are in the `analytics` block of `site.yaml`. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
 
@@ -69,7 +78,7 @@ To see where visitors come from, use a labeled link in each place:
 
 Put quotes around text that contains `: ` or ` #`. YAML gives those a meaning of their own.
 
-If a file has a mistake, the build stops and names the file and field. It also stops if the content or the resume contains something that looks like a phone number.
+If a file has a mistake, the build stops and names the file and field. It also stops if the content contains something that looks like a phone number. It can't see the resume, so check each version yourself before you upload it.
 
 ## Check it
 
@@ -82,7 +91,7 @@ npm run test:browser    # after a build: the site, in Chrome, at desktop and pho
 npm run test:content    # rebuilds the site with edited content
 ```
 
-To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`.
+To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`. The resume links work the same way, with `RESUME_URL=https://drive.google.com/file/d/ABC123/view`.
 
 ## How it fits together
 

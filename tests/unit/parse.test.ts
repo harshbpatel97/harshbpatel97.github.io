@@ -131,8 +131,8 @@ analytics:
     allow: Allow
 labels:`,
 );
-const counting = (all: Record<string, string>, id?: string) => {
-  const result = parseContent(all, id);
+const counting = (all: Record<string, string>, analyticsId?: string) => {
+  const result = parseContent(all, { analyticsId });
   return result.ok ? result.content.site.analytics : result.problems;
 };
 
@@ -146,5 +146,36 @@ test('visits are counted only with both an ID and the words', () => {
 test('a malformed Google Analytics ID is named', () => {
   expect(counting(words, 'UA-12345-1')).toEqual([
     { file: 'ANALYTICS_ID', field: '', message: 'must look like G-ABC123DEF4' },
+  ]);
+});
+
+const resume = (link?: string) => {
+  const result = parseContent(files(), { resume: link });
+  return result.ok ? result.content.site.resume : result.problems;
+};
+const drive = 'https://drive.google.com/file/d/FAKE_resume-id/view';
+
+test.each([drive, `${drive}?usp=sharing`])('the resume link %s is accepted', (link) => {
+  expect(resume(link)).toBe(link);
+});
+
+test('there is no resume without a link', () => {
+  expect(resume()).toBeUndefined();
+  expect(resume('')).toBeUndefined();
+});
+
+test.each([
+  'https://drive.google.com/drive/folders/FAKE_folder-id',
+  'https://example.com/file/d/FAKE_resume-id/view',
+  '/files/resume.pdf',
+])('the resume link %s is refused', (link) => {
+  expect(resume(link)).toEqual([
+    { file: 'RESUME_URL', field: '', message: 'must look like https://drive.google.com/file/d/ABC123/view' },
+  ]);
+});
+
+test('a resume in site.yaml is refused', () => {
+  expect(problems(edit('site.yaml', 'colors:', `resume: ${drive}\ncolors:`))).toEqual([
+    { file: 'site.yaml', field: 'resume', message: 'is not a known field' },
   ]);
 });
