@@ -4,6 +4,7 @@ import { DetailPage } from '@/components/DetailPage';
 import { Education, Skills } from '@/components/Facts';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { Hero } from '@/components/Hero';
 import { Projects } from '@/components/Projects';
 import { WorkList } from '@/components/WorkList';
 import { details, nextLinks, pagePaths } from '@/lib/content/paths';
@@ -39,7 +40,7 @@ export default async function Page({ params }: Props) {
 
 function Home({
   content: {
-    site: { labels },
+    site: { labels, colors },
     home,
     work,
     projects,
@@ -57,7 +58,7 @@ function Home({
   };
   return (
     <>
-      <h1>{home.headline}</h1>
+      <Hero home={home} work={work} labels={labels} eventColor={colors.event} />
       {home.sections.map((s) => s !== 'contact' && <Fragment key={s}>{sections[s]}</Fragment>)}
     </>
   );

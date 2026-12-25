@@ -4,6 +4,7 @@ const channel = process.env.CI ? undefined : 'chrome';
 export default defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
+  timeout: 25_000,
   forbidOnly: !!process.env.CI,
   workers: 4,
   reporter: 'line',

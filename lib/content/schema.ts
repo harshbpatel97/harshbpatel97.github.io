@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 // YAML reads `dates: 2018` as a number, so numbers count as text.
-const text = z.preprocess((value) => (typeof value === 'number' ? String(value) : value), z.string().trim().min(1, 'is empty'));
+const text = z.preprocess(
+  (value) => (typeof value === 'number' ? String(value) : value),
+  z.string().trim().min(1, 'is empty'),
+);
 const link = z.strictObject({
   label: text,
   href: z.url({ protocol: /^https$/, error: 'must be a full https:// address' }),
