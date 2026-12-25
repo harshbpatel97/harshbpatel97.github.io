@@ -43,6 +43,8 @@ try {
     await edit('home.yaml', 'skills, ', '');
     await edit('home.yaml', '[geico, fidelity, lendingtree]', '[fidelity, geico, bare]');
     await edit('home.yaml', '[holly-valley, spaceslime]', '[brand-new]');
+    await edit('technologies.yaml', /$/, 'rust: { name: Rust, icon: rest }\n');
+    await edit('work/geico.yaml', 'tools: [', 'tools: [rust, ');
     await write(
       'projects/brand-new.yaml',
       'name: Brand New\ntext: Just added.\nimage: /images/spaceslime.jpg\n',
@@ -64,7 +66,12 @@ try {
   assert.match(card('Brand New'), /Just added\./);
   assert.doesNotMatch(card('Brand New'), /<button|<ul|<a /, 'no video, technologies or links to show');
   assert.doesNotMatch(card('Bare'), /<ol|<ul|Built and shipped with/, 'no empty rows');
-  console.log('ok  text, order, hidden sections, new and nearly empty entries');
+  assert.match(
+    card('GEICO'),
+    /<img[^>]*src="\/icons\/rest\.svg"[^>]*>Rust</,
+    'a new technology shows with its icon',
+  );
+  console.log('ok  text, order, new technology, hidden sections, new and nearly empty entries');
 
   const noPages = await build('no-pages', async (edit) => {
     for (const file of ['work/geico.yaml', 'work/fidelity.yaml', 'projects/hangrybirds.yaml'])
