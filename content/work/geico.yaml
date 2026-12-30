@@ -5,7 +5,7 @@ dates: 2025 to now
 summary: Event-driven microservices on Azure and full-stack features, from design to production.
 points:
   - Architected Spring Boot microservices with Kafka and Azure Service Bus
-  - Resolve live production issues with Splunk
+  - Resolved live production issues with Splunk
   - Technical lead for design discussions and code reviews
 
 # What I used at each stop. Leave a stop out if it does not apply.

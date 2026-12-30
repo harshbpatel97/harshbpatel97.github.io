@@ -87,7 +87,10 @@ test('the sitemap lists exactly the pages', async ({ request }) => {
 test('no placeholder or private text is published', async ({ request }) => {
   for (const path of pages) {
     const html = await (await request.get(path)).text();
-    expect(html).not.toMatch(/lorem|TODO|mailto:|undefined<|mockup/i);
+    expect(html).not.toMatch(/lorem|TODO|undefined<|mockup/i);
+    // The only email address published is the one in CONTACT_EMAIL.
+    const mails = html.match(/mailto:[^"'\s<>]*/g) ?? [];
+    expect(mails.filter((m) => m !== `mailto:${content.site.email}`)).toEqual([]);
     const text = html.replace(/<script[^]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
     expect(findPhone(text)).toBe(false);
   }

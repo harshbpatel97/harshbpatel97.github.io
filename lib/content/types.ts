@@ -25,6 +25,8 @@ export type Site = Omit<SiteFile, 'analytics'> & {
   analytics?: NonNullable<SiteFile['analytics']> & { id: string };
   /** The Google Drive link. Comes from the environment. */
   resume?: string;
+  /** The contact email address. Comes from the environment. */
+  email?: string;
 };
 export type Labels = Site['labels'];
 export type Home = Omit<File<'home'>, 'work' | 'projects'>;

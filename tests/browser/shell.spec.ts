@@ -60,6 +60,13 @@ test('an unknown address shows the not-found page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(home.headline);
 });
 
+test('the email link appears only when there is an address', async ({ page }) => {
+  await page.goto('/');
+  const links = page.locator('footer a[href^="mailto:"]');
+  await expect(links).toHaveCount(site.email && home.sections.includes('contact') ? 1 : 0);
+  if (site.email) await expect(links).toHaveAttribute('href', `mailto:${site.email}`);
+});
+
 test('resume links appear only when there is a resume', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('[data-event="resume_open"]');

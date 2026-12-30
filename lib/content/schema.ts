@@ -66,6 +66,7 @@ export const schemas = {
       'darkName',
       'resume',
       'resumeButton',
+      'email',
       'navWork',
       'navProjects',
       'navContact',

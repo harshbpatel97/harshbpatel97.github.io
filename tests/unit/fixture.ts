@@ -10,6 +10,7 @@ const labels = [
   'darkName',
   'resume',
   'resumeButton',
+  'email',
   'navWork',
   'navProjects',
   'navContact',

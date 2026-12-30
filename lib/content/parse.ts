@@ -4,7 +4,7 @@ import { findPhone } from './private';
 import { schemas } from './schema';
 import type { Content, Problem, Project, Tech, Work } from './types';
 
-type Settings = { analyticsId?: string; resume?: string };
+type Settings = { analyticsId?: string; resume?: string; email?: string };
 type Result = { ok: true; content: Content } | { ok: false; problems: Problem[] };
 const iconPath = (icon: string) => `/icons/${icon}.svg`;
 const TECH_LISTS = new Set(['tech', 'tools', 'screen', 'api', 'queue', 'service', 'database', 'monitoring']);
@@ -14,7 +14,7 @@ const TECH_LISTS = new Set(['tech', 'tools', 'screen', 'api', 'queue', 'service'
  * Without an analytics ID, visits are not counted. Without a resume link, there are no resume links.
  */
 export function parseContent(files: Record<string, string>, settings: Settings = {}): Result {
-  const { analyticsId, resume } = settings;
+  const { analyticsId, resume, email } = settings;
   const problems: Problem[] = [];
   const report = (file: string, field: string, message: string) => {
     problems.push({ file, field, message });
@@ -104,6 +104,8 @@ export function parseContent(files: Record<string, string>, settings: Settings =
     report('ANALYTICS_ID', '', 'must look like G-ABC123DEF4');
   if (resume && !/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view(\?usp=\w+)?$/.test(resume))
     report('RESUME_URL', '', 'must look like https://drive.google.com/file/d/ABC123/view');
+  if (email && !/^[^\s@"<>?]+@[^\s@"<>?]+\.[a-z]{2,}$/i.test(email))
+    report('CONTACT_EMAIL', '', 'must look like name@example.com');
 
   if (problems.length || !site || !home || !technologies || !skills || !education || !contact)
     return { ok: false, problems };
@@ -116,6 +118,7 @@ export function parseContent(files: Record<string, string>, settings: Settings =
         ...restOfSite,
         ...(analytics && analyticsId && { analytics: { id: analyticsId, ...analytics } }),
         ...(resume && { resume }),
+        ...(email && { email }),
       },
       home: rest,
       skills,

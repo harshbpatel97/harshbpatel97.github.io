@@ -179,3 +179,26 @@ test('a resume in site.yaml is refused', () => {
     { file: 'site.yaml', field: 'resume', message: 'is not a known field' },
   ]);
 });
+
+const email = (address?: string) => {
+  const result = parseContent(files(), { email: address });
+  return result.ok ? result.content.site.email : result.problems;
+};
+
+test('the contact email is accepted', () => {
+  expect(email('me@example.com')).toBe('me@example.com');
+});
+
+test('there is no email without an address', () => {
+  expect(email()).toBeUndefined();
+  expect(email('')).toBeUndefined();
+});
+
+test.each(['me', 'me@example', 'mailto:me@example.com', 'me@example.com?subject=hi'])(
+  'the email %s is refused',
+  (address) => {
+    expect(email(address)).toEqual([
+      { file: 'CONTACT_EMAIL', field: '', message: 'must look like name@example.com' },
+    ]);
+  },
+);

@@ -1,8 +1,14 @@
 import type { Contact } from '@/lib/content/types';
 
-type Props = { contact: Contact; resume?: string; resumeLabel: string };
+type Props = {
+  contact: Contact;
+  resume?: string;
+  resumeLabel: string;
+  email?: string;
+  emailLabel: string;
+};
 
-export function Footer({ contact, resume, resumeLabel }: Props) {
+export function Footer({ contact, resume, resumeLabel, email, emailLabel }: Props) {
   return (
     <footer className="contact" id="contact">
       <div className="wrap">
@@ -14,6 +20,11 @@ export function Footer({ contact, resume, resumeLabel }: Props) {
           {resume && (
             <a className="link" href={resume} data-event="resume_open" data-item="footer">
               {resumeLabel}
+            </a>
+          )}
+          {email && (
+            <a className="link" href={`mailto:${email}`} data-event="link_open" data-item={emailLabel}>
+              {emailLabel}
             </a>
           )}
           {contact.links.map((l) => (

@@ -63,6 +63,8 @@ To update it later, right-click the file in Drive, open "Manage versions", and u
 
 The build does not open the link. After a change, check it in a private window. If the file is deleted or no longer shared, the links break without a warning.
 
+**Add or change the contact email.** The address is not kept in the repository. Set the repository variable `CONTACT_EMAIL` to the address, under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. An Email link appears beside the resume in the contact section. To hide it, delete the variable and run the workflow again. The word on the link is `email` under `labels` in `site.yaml`.
+
 **Count visits.** Set the repository variable `ANALYTICS_ID` to the Google Analytics ID (`G-...`), under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. Without the variable there is no counting, visitor bar or privacy page. The words for them are in the `analytics` block of `site.yaml`. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
 
 In Google Analytics, keep "Enhanced measurement" off for this site. The site sends its own events, and both together count some twice.
@@ -91,7 +93,7 @@ npm run test:browser    # after a build: the site, in Chrome, at desktop and pho
 npm run test:content    # rebuilds the site with edited content
 ```
 
-To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`. The resume links work the same way, with `RESUME_URL=https://drive.google.com/file/d/ABC123/view`.
+To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`. The resume links work the same way, with `RESUME_URL=https://drive.google.com/file/d/ABC123/view`, and the email link with `CONTACT_EMAIL=me@example.com`.
 
 ## How it fits together
 

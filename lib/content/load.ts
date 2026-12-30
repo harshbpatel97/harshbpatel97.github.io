@@ -22,6 +22,7 @@ export async function loadContent(
   const result = parseContent(Object.fromEntries(files), {
     analyticsId: process.env.ANALYTICS_ID,
     resume: process.env.RESUME_URL,
+    email: process.env.CONTACT_EMAIL,
   });
   if (!result.ok) throw fail(result.problems);
 
