@@ -104,7 +104,7 @@ export function parseContent(files: Record<string, string>, settings: Settings =
     report('ANALYTICS_ID', '', 'must look like G-ABC123DEF4');
   if (resume && !/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view(\?usp=\w+)?$/.test(resume))
     report('RESUME_URL', '', 'must look like https://drive.google.com/file/d/ABC123/view');
-  if (email && !/^[^\s@"<>?]+@[^\s@"<>?]+\.[a-z]{2,}$/i.test(email))
+  if (email && !/^[^\s@"<>?:]+@[^\s@"<>?:]+\.[a-z]{2,}$/i.test(email))
     report('CONTACT_EMAIL', '', 'must look like name@example.com');
 
   if (problems.length || !site || !home || !technologies || !skills || !education || !contact)
