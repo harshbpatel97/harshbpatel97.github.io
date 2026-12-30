@@ -63,6 +63,8 @@ To update it later, right-click the file in Drive, open "Manage versions", and u
 
 The build does not open the link. After a change, check it in a private window. If the file is deleted or no longer shared, the links break without a warning.
 
+**Add or change the contact email.** The address is not kept in the repository. Set the repository variable `CONTACT_EMAIL` to the address, under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. An Email link appears beside the resume in the contact section. To hide it, delete the variable and run the workflow again. The word on the link is `email` under `labels` in `site.yaml`. With counting on, each click on it is sent to Google Analytics as `email_click`. The address itself is never sent.
+
 **Count visits.** Set the repository variable `ANALYTICS_ID` to the Google Analytics ID (`G-...`), under Settings, Secrets and variables, Actions, Variables. Then open Actions, choose Site, and press Run workflow. Without the variable there is no counting, visitor bar or privacy page. The words for them are in the `analytics` block of `site.yaml`. Only the live address is counted. Visitors in European time zones are asked first. To leave out your own visits, press "Stop counting me" on `/privacy` in each browser you use.
 
 In Google Analytics, keep "Enhanced measurement" off for this site. The site sends its own events, and both together count some twice.
@@ -91,14 +93,14 @@ npm run test:browser    # after a build: the site, in Chrome, at desktop and pho
 npm run test:content    # rebuilds the site with edited content
 ```
 
-To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`. The resume links work the same way, with `RESUME_URL=https://drive.google.com/file/d/ABC123/view`.
+To build or test with counting on, put the ID in front of the command, for example `ANALYTICS_ID=G-TEST000000 npm run build`. Use the same ID for `test:browser`. The resume links work the same way, with `RESUME_URL=https://drive.google.com/file/d/ABC123/view`, and the email link with `CONTACT_EMAIL=me@example.com`.
 
 ## How it fits together
 
 - `lib/content/` reads and checks the files in `content/`. Nothing else reads them.
 - `lib/sim.ts` decides where every event is. It knows nothing about drawing.
 - `lib/scene.ts` draws the simulation in 3D. The button and count work without it.
-- `lib/analytics.ts` decides whether a visit is counted, and is the only file that talks to Google. Links and buttons say what they are with `data-event`.
+- `lib/analytics.ts` decides whether a visit is counted, and is the only file that talks to Google. Links and buttons say what they are with `data-event`. The events are `resume_open`, `contact_click` (LinkedIn), `email_click`, `link_open`, `video_play`, `button_press` and `section_view`.
 - `components/` receives content and displays it.
 
 ## Credits

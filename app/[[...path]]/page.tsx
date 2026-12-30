@@ -51,7 +51,7 @@ export default async function Page({ params }: Props) {
   const { path = [] } = await params,
     content = await getContent();
   const {
-    site: { labels, resume },
+    site: { labels, resume, email },
     home,
     contact,
   } = content;
@@ -68,7 +68,13 @@ export default async function Page({ params }: Props) {
         )}
       </main>
       {home.sections.includes('contact') && (
-        <Footer contact={contact} resume={resume} resumeLabel={labels.resumeButton} />
+        <Footer
+          contact={contact}
+          resume={resume}
+          resumeLabel={labels.resumeButton}
+          email={email}
+          emailLabel={labels.email}
+        />
       )}
     </>
   );

@@ -104,6 +104,7 @@ test.describe('outside Europe', () => {
       await click(`footer a[href="${site.resume}"]`, 'resume_open', 'footer');
     }
     await click(`footer a[href="${contact.button.href}"]`, 'contact_click');
+    if (site.email) await click(`footer a[href="mailto:${site.email}"]`, 'email_click');
     for (const l of contact.links) await click(`footer a[href="${l.href}"]`, 'link_open', l.label);
     for (const p of allProjects(content))
       for (const l of p.links) await click(`.links a[href="${l.href}"]`, 'link_open', `${p.name}: ${l.label}`);

@@ -19,6 +19,7 @@ jobs:
     env:
       ANALYTICS_ID: ${{ vars.ANALYTICS_ID }} # Visits are not counted without it
       RESUME_URL: ${{ vars.RESUME_URL }} # The resume links are hidden without it
+      CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }} # The email link is hidden without it
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

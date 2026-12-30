@@ -1,6 +1,6 @@
 # Words and settings used on every page.
 title: Harsh Patel, Senior Full-Stack Engineer
-description: Senior Full-Stack Engineer at GEICO, previously at Fidelity Investments. Event-driven systems, APIs and the screens in front of them.
+description: Senior Full-Stack Engineer at GEICO, previously at Fidelity Investments. Java and Spring Boot services, event-driven systems, APIs and the screens in front of them.
 url: https://harshbpatel97.github.io
 
 # The words for counting visits. Counting is on only when ANALYTICS_ID is set (see the README).
@@ -17,7 +17,7 @@ analytics:
     intro: I use Google Analytics to see which pages people read. I can't see who you are.
     points:
       - name: What is recorded
-        text: The pages and sections you view, how long you stay, the site or link that brought you here, and clicks on my resume, contact, project links, videos and the yellow button. Google adds your approximate location and your type of device and browser.
+        text: The pages and sections you view, how long you stay, the site or link that brought you here, and clicks on my resume, email, contact and project links, videos and the yellow button. Google adds your approximate location and your type of device and browser.
       - name: What is not
         text: Your name or anything you type. Advertising features are turned off.
       - name: Cookies
@@ -53,6 +53,7 @@ labels:
   darkName: Dark mode
   resume: Resume
   resumeButton: View resume
+  email: Email
   navWork: Work
   navProjects: Projects
   navContact: Contact

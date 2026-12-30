@@ -5,6 +5,7 @@ export type Choice = 'allow' | 'stop';
 export const EVENTS = [
   'resume_open',
   'contact_click',
+  'email_click',
   'link_open',
   'video_play',
   'button_press',
