@@ -23,7 +23,7 @@ export function Footer({ contact, resume, resumeLabel, email, emailLabel }: Prop
             </a>
           )}
           {email && (
-            <a className="link" href={`mailto:${email}`} data-event="link_open" data-item={emailLabel}>
+            <a className="link" href={`mailto:${email}`} data-event="email_click">
               {emailLabel}
             </a>
           )}

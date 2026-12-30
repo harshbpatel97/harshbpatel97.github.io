@@ -17,7 +17,7 @@ analytics:
     intro: I use Google Analytics to see which pages people read. I can't see who you are.
     points:
       - name: What is recorded
-        text: The pages and sections you view, how long you stay, the site or link that brought you here, and clicks on my resume, contact, project links, videos and the yellow button. Google adds your approximate location and your type of device and browser.
+        text: The pages and sections you view, how long you stay, the site or link that brought you here, and clicks on my resume, email, contact and project links, videos and the yellow button. Google adds your approximate location and your type of device and browser.
       - name: What is not
         text: Your name or anything you type. Advertising features are turned off.
       - name: Cookies
