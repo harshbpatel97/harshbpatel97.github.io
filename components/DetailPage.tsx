@@ -22,8 +22,10 @@ export function DetailPage({ name, page, back, next, nextLabel, logo, film }: Pr
         <Link className="link" href={back.href}>
           {back.label}
         </Link>
-        {logo && <img src={logo} alt="" width={64} height={64} />}
-        <h1>{name}</h1>
+        <div className="who">
+          {logo && <img src={logo} alt="" width={64} height={64} />}
+          <h1>{name}</h1>
+        </div>
         <p className="tagline">{page.tagline}</p>
         {page.facts.length > 0 && (
           <dl className="meta">

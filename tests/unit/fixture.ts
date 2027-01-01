@@ -13,6 +13,8 @@ const labels = [
   'email',
   'navWork',
   'navProjects',
+  'navSkills',
+  'navEducation',
   'navContact',
   'workHeading',
   'projectsHeading',

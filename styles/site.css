@@ -115,6 +115,10 @@ button {
 .tools button:hover {
   color: var(--link);
 }
+.nav [aria-current] {
+  text-decoration: underline 3px light-dark(var(--link), var(--event));
+  text-underline-offset: 0.4em;
+}
 .tools .menu {
   display: none;
 }
@@ -132,7 +136,7 @@ button {
   pointer-events: none;
 }
 .pitch > div {
-  width: min(100%, 37rem);
+  width: min(34vw, 37rem);
   pointer-events: auto;
 }
 .hero h1 {
@@ -304,7 +308,7 @@ button {
   padding-block: var(--space-6) 0;
 }
 h2 {
-  font-size: var(--text-item);
+  font-size: var(--text-section);
   letter-spacing: -0.03em;
 }
 .job {
@@ -319,7 +323,6 @@ h2 {
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-weight: 600;
 }
 .who img {
   width: 4rem;
@@ -327,11 +330,21 @@ h2 {
   border-radius: 0.7rem;
   flex: none;
 }
+.job .who {
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+.job .who p {
+  line-height: 1.3;
+}
+/* As tall as the three lines beside it. */
+.job .who img {
+  width: clamp(4rem, 3.6rem + 1.6vw, 5rem);
+  height: auto;
+}
 .job h3 {
-  font-size: clamp(3.25rem, 14vw, 14rem);
-  line-height: 0.86;
-  letter-spacing: -0.07em;
-  margin: 1.5rem 0 2rem -0.04em;
+  font-size: var(--text-name);
+  margin-bottom: 0.25rem;
 }
 .cols {
   display: grid;
@@ -486,7 +499,7 @@ h2 {
   align-items: center;
 }
 .project h3 {
-  font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem);
+  font-size: var(--text-name);
   margin-bottom: 0.8rem;
 }
 .big p + p {
@@ -524,27 +537,33 @@ h2 {
 }
 .facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem 4rem;
   padding-block: var(--space-5);
+}
+.facts h2 {
+  grid-column: 1/-1;
+}
+.facts .who img {
+  width: 6rem;
+  height: 6rem;
+  padding: 0.5rem;
+  background: #fff;
+  object-fit: contain;
+  object-position: center;
+  box-shadow: 0 0 0 1px light-dark(#c8d1e8, transparent);
 }
 .lead {
   padding-block: var(--space-3) var(--space-5);
 }
-.lead img {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 0.7rem;
-  margin-top: var(--space-4);
+.lead .who {
+  margin-top: var(--space-3);
 }
 .lead h1 {
-  font-size: clamp(3.25rem, 14vw, 14rem);
-  line-height: 0.86;
-  letter-spacing: -0.07em;
-  margin: 1.5rem 0 0 -0.04em;
+  font-size: var(--text-title);
 }
 .tagline {
-  font-size: var(--text-title);
+  font-size: var(--text-item);
   line-height: 1.05;
   letter-spacing: -0.04em;
   margin-top: 1.75rem;
@@ -608,6 +627,7 @@ h2 {
   border-color: var(--event);
 }
 .stop h2 {
+  font-size: var(--text-item);
   line-height: 1.1;
 }
 .stop .sum {
@@ -659,7 +679,7 @@ h2 {
   color: var(--soft);
 }
 .next b {
-  font-size: var(--text-title);
+  font-size: var(--text-name);
   line-height: 1.05;
   letter-spacing: -0.045em;
 }
@@ -783,6 +803,26 @@ h2 {
   text-align: center;
 }
 @media (max-width: 960px) {
+  .tools .menu {
+    display: block;
+    order: 1;
+  }
+  .nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--bg);
+    padding: 0.5rem var(--gutter) 1.5rem;
+  }
+  .open .nav {
+    display: flex;
+  }
+  .nav a {
+    font-size: 1.375rem;
+    padding-inline: 0;
+  }
   .stop {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -795,6 +835,9 @@ h2 {
   }
   .pitch {
     padding-top: 1.75rem;
+  }
+  .pitch > div {
+    width: min(100%, 37rem);
   }
   .stage {
     margin: 0;
@@ -823,26 +866,6 @@ h2 {
   }
   .stop {
     padding-left: 2.25rem;
-  }
-  .tools .menu {
-    display: block;
-    order: 1;
-  }
-  .nav {
-    display: none;
-    position: absolute;
-    inset: 100% 0 auto;
-    flex-direction: column;
-    align-items: stretch;
-    background: var(--bg);
-    padding: 0.5rem var(--gutter) 1.5rem;
-  }
-  .open .nav {
-    display: flex;
-  }
-  .nav a {
-    font-size: 1.375rem;
-    padding-inline: 0;
   }
   .pair {
     grid-template-columns: minmax(0, 1fr);

@@ -1,9 +1,35 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { loadContent } from '../../lib/content/load';
+import { details } from '../../lib/content/paths';
 
-const { site, home, contact } = await loadContent();
+const content = await loadContent();
+const { site, home, contact } = content;
 const { labels } = site;
 const theme = 'html[data-theme]';
+const names = {
+  work: labels.navWork,
+  projects: labels.navProjects,
+  skills: labels.navSkills,
+  education: labels.navEducation,
+  contact: labels.navContact,
+};
+
+const marked = (page: Page) => page.locator('#nav [aria-current=location]');
+const pick = async (page: Page, name: string) => {
+  const menu = page.locator('button[aria-controls=nav]');
+  if (await menu.isVisible()) await menu.click();
+  await page.locator('#nav').getByRole('link', { name, exact: true }).click();
+};
+const settle = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const before = scrollY;
+        await new Promise((done) => setTimeout(done, 200));
+        return scrollY - before;
+      }),
+    )
+    .toBe(0);
 
 test('dark is the default, and the choice of theme survives a reload', async ({ page }) => {
   await page.goto('/');
@@ -32,7 +58,7 @@ test('the theme still switches when the browser blocks storage', async ({ page }
 });
 
 test('the phone menu works by keyboard and touch', async ({ page, viewport }) => {
-  test.skip(viewport!.width > 760, 'The menu button is only on phones');
+  test.skip(viewport!.width > 960, 'The menu button is only on small screens');
   await page.goto('/');
   const link = page.getByRole('navigation', { name: labels.nav }).getByRole('link').first();
   const menu = page.locator('button[aria-controls=nav]');
@@ -50,6 +76,60 @@ test('the phone menu works by keyboard and touch', async ({ page, viewport }) =>
   await link.click();
   await expect(link).toBeHidden();
   await expect(page.locator(target)).toBeInViewport();
+});
+
+test('the menu lists every section in order', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#nav a')).toHaveText([
+    ...home.sections.map((s) => names[s]),
+    ...(site.resume ? [labels.resume] : []),
+  ]);
+});
+
+test('a picked menu item is marked, with its heading below the header', async ({ page }) => {
+  await page.goto('/');
+  for (const s of home.sections) {
+    await pick(page, names[s]);
+    await settle(page);
+    await expect(marked(page)).toHaveText(names[s]);
+    const heading = page.locator(`#${s} h2`);
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const header = (await page.locator('header.top').boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  }
+});
+
+test('scrolling and going back move the mark', async ({ page }) => {
+  test.skip(!home.sections.length);
+  await page.goto('/');
+  await expect(marked(page)).toHaveCount(0);
+  await pick(page, names[home.sections[0]!]);
+  await settle(page);
+  await page.keyboard.press('End');
+  await settle(page);
+  await expect(marked(page)).toHaveText(names[home.sections.at(-1)!]);
+  await page.keyboard.press('Home');
+  await settle(page);
+  await expect(marked(page)).toHaveCount(0);
+  await pick(page, names[home.sections[0]!]);
+  await settle(page);
+  await page.goBack();
+  await expect(marked(page)).toHaveCount(0);
+});
+
+test('a detail page marks nothing, and its menu marks what was picked', async ({ page }) => {
+  const [detail] = details(content);
+  test.skip(!detail);
+  for (const s of home.sections.filter((s) => s !== 'contact')) {
+    await page.goto(`/${detail!.kind}/${detail!.item.slug}`);
+    await page.keyboard.press('End');
+    await settle(page);
+    await expect(marked(page)).toHaveCount(0);
+    await pick(page, names[s]);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(home.headline);
+    await settle(page);
+    await expect(marked(page)).toHaveText(names[s]);
+  }
 });
 
 test('an unknown address shows the not-found page', async ({ page }) => {

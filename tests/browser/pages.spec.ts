@@ -41,6 +41,33 @@ test('each company shows its technologies under the right stop', async ({ page }
   }
 });
 
+test('each company has a jump link that lands below the header', async ({ page }) => {
+  test.skip(!shows('work') || work.length < 2);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const links = page.getByRole('navigation', { name: labels.workHeading }).getByRole('link');
+  await expect(links).toHaveText(work.map((w) => w.name));
+  for (const [i, w] of work.entries()) {
+    await links.nth(i).click();
+    await expect(page).toHaveURL(new RegExp(`#job-${w.slug}$`));
+    const heading = page.getByRole('heading', { level: 3, name: w.name, exact: true });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const header = (await page.locator('header.top').boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  }
+});
+
+test('a name is never larger than the title of its section', async ({ page }) => {
+  await page.goto('/');
+  const size = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+  for (const s of ['work', 'projects'] as const) {
+    if (!shows(s)) continue;
+    const title = await page.locator(`#${s} h2`).evaluate(size);
+    for (const name of await page.locator(`#${s} h3`).all())
+      expect(await name.evaluate(size)).toBeLessThan(title);
+  }
+});
+
 test('every detail page opens at its title, from the home page and from the page before it', async ({
   page,
 }) => {

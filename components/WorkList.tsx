@@ -8,6 +8,15 @@ export function WorkList({ work, stops, labels }: Props) {
   return (
     <section className="wrap work" id="work">
       <h2>{labels.workHeading}</h2>
+      {work.length > 1 && (
+        <nav className="links" aria-label={labels.workHeading}>
+          {work.map((w) => (
+            <Link className="link" key={w.slug} href={`#job-${w.slug}`}>
+              {w.name}
+            </Link>
+          ))}
+        </nav>
+      )}
       {work.map((w) => (
         <Job key={w.slug} work={w} stops={stops} labels={labels} />
       ))}
@@ -17,15 +26,15 @@ export function WorkList({ work, stops, labels }: Props) {
 
 function Job({ work: w, stops, labels }: { work: Work } & Omit<Props, 'work'>) {
   return (
-    <article className="job">
+    <article className="job" id={`job-${w.slug}`}>
       <div className="who">
         <img src={w.logo} alt="" loading="lazy" width={64} height={64} />
         <div>
+          <h3>{w.name}</h3>
           <p>{w.role}</p>
           <p className="quiet">{w.dates}</p>
         </div>
       </div>
-      <h3>{w.name}</h3>
       <div className="cols">
         <div>
           <p className="sum">{w.summary}</p>

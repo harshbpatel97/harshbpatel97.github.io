@@ -30,6 +30,7 @@ export async function loadContent(
   const assets = [
     ...content.technologies.map((t) => ['technologies.yaml', t.id, t.icon] as const),
     ...content.work.map((w) => [`work/${w.slug}.yaml`, 'logo', w.logo] as const),
+    ...content.education.flatMap((e, i) => (e.logo ? [['education.yaml', `${i}.logo`, e.logo] as const] : [])),
     ...[content.projects.featured, ...content.projects.others].map(
       (p) => [`projects/${p.slug}.yaml`, 'image', p.image] as const,
     ),

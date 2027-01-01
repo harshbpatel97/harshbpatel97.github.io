@@ -40,6 +40,17 @@ test('a missing picture is named', async () => {
   await expect(load()).rejects.toThrow('work/acme.yaml: logo: public/images/acme.png does not exist');
 });
 
+test('a school can have a logo, and a missing one is named', async () => {
+  const content = edit('education.yaml', 'degree: A degree', 'degree: A degree, logo: /images/school.png');
+  await expect(load(content)).rejects.toThrow('education.yaml: 0.logo: public/images/school.png does not exist');
+  await put('public/images/school.png');
+  expect((await load(content)).education[0]!.logo).toBe('/images/school.png');
+});
+
+test('a school does not need a logo', async () => {
+  expect((await load()).education).toEqual([{ school: 'A School', degree: 'A degree' }]);
+});
+
 test('a missing icon is named', async () => {
   await rm(join(root, 'public/icons/java.svg'));
   await expect(load()).rejects.toThrow('technologies.yaml: java: public/icons/java.svg does not exist');
