@@ -50,6 +50,14 @@ links:
   - { label: View the code, href: "https://github.com/me/my-project" }
 ```
 
+**Add a school's logo.** Put the picture in `public/images/` and add a `logo` line in `education.yaml`. A school without one shows as text.
+
+```yaml
+- school: My School
+  degree: BS, Computer Science. 2020
+  logo: /images/logo-my-school.png
+```
+
 **Give something its own page.** Add a `page` block. `content/work/geico.yaml` has a full example.
 
 **Add or replace the resume.** The resume is a PDF in Google Drive. The site only links to it.

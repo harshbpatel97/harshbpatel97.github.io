@@ -69,6 +69,8 @@ export const schemas = {
       'email',
       'navWork',
       'navProjects',
+      'navSkills',
+      'navEducation',
       'navContact',
       'workHeading',
       'projectsHeading',
@@ -113,7 +115,7 @@ export const schemas = {
   }),
   technologies: z.record(z.string(), z.strictObject({ name: text, icon: slug })),
   skills: z.array(z.strictObject({ name: text, tech: techs })),
-  education: z.array(z.strictObject({ school: text, degree: text })),
+  education: z.array(z.strictObject({ school: text, degree: text, logo: image.optional() })),
   contact: z.strictObject({ heading: text, button: link, links: z.array(link) }),
   work: z.strictObject({
     name: text,

@@ -56,6 +56,8 @@ labels:
   email: Email
   navWork: Work
   navProjects: Projects
+  navSkills: Skills
+  navEducation: Education
   navContact: Contact
   workHeading: Where I've built it
   projectsHeading: Projects

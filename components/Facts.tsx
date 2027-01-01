@@ -22,9 +22,12 @@ export function Education({ education, heading }: { education: Content['educatio
     <section className="wrap facts" id="education">
       <h2>{heading}</h2>
       {education.map((e) => (
-        <div key={e.school + e.degree}>
-          <p className="sum">{e.school}</p>
-          <p>{e.degree}</p>
+        <div className="who" key={e.school + e.degree}>
+          {e.logo && <img src={e.logo} alt="" loading="lazy" width={96} height={96} />}
+          <div>
+            <p className="sum">{e.school}</p>
+            <p>{e.degree}</p>
+          </div>
         </div>
       ))}
     </section>
